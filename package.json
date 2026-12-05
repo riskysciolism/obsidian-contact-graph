@@ -1,6 +1,6 @@
 {
   "name": "obsidian-contact-graph",
-  "version": "0.52.0",
+  "version": "0.53.0",
   "private": false,
   "description": "Obsidian plugin: relationship graph and SPA-like contact cards from plain contact notes",
   "scripts": {

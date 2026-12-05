@@ -26,6 +26,8 @@ module.exports = {
     sibling_in_law: { n: "Schwager/Schwägerin", m: "Schwager", w: "Schwägerin", pl: "Schwäger" },
     child_in_law: { n: "Schwiegerkind", m: "Schwiegersohn", w: "Schwiegertochter", pl: "Schwiegerkinder" },
     cousin: { n: "Cousin/Cousine", m: "Cousin", w: "Cousine", pl: "Cousins" },
+    godparent: { n: "Patenonkel/-tante", m: "Patenonkel", w: "Patentante", pl: "Paten" },
+    godchild: { n: "Patenkind", m: "Patenjunge", w: "Patenmädchen", pl: "Patenkinder" },
     great_uncle_aunt: { n: "Großonkel/-tante", m: "Großonkel", w: "Großtante", pl: "Großonkel und -tanten" },
     great_nephew_niece: { n: "Großneffe/-nichte", m: "Großneffe", w: "Großnichte", pl: "Großneffen und -nichten" },
   },

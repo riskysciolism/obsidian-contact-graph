@@ -130,6 +130,12 @@ const DEFAULT_REL_TYPES = [
   rel("siblings", "sibling", "family", "siblings"),
   rel("step_siblings", "step_sibling", "family", "step_siblings"),
   rel("relatives", "relative", "family", "relatives"),
+  rel("cousins", "cousin", "family", "cousins",
+    ["cousine", "vetter", "base", "cousin ersten grades"]),
+  rel("godparents", "godparent", "family", "godchildren",
+    ["patenonkel", "patentante", "pate", "patin", "gode"]),
+  rel("godchildren", "godchild", "family", "godparents",
+    ["patenkind", "patenjunge", "patenmädchen"]),
 
   /* friends */
   rel("friends", "friend", "friends", "friends"),

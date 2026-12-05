@@ -308,7 +308,8 @@ class GraphBuilder {
   }
   walk(rel, notes, center, depth, familyOnly) {
     const FAMILY = new Set(["partner", "partner_ex", "parents", "children", "siblings",
-      "step_parents", "step_children", "step_siblings", "relatives", "grandparents"]);
+      "step_parents", "step_children", "step_siblings", "relatives", "grandparents",
+      "cousins", "godparents", "godchildren"]);
     const famOnly = familyOnly === undefined
       ? this.settings.expandFamily !== false
       : familyOnly;

@@ -38,6 +38,8 @@ var require_de = __commonJS({
         sibling_in_law: { n: "Schwager/Schw\xE4gerin", m: "Schwager", w: "Schw\xE4gerin", pl: "Schw\xE4ger" },
         child_in_law: { n: "Schwiegerkind", m: "Schwiegersohn", w: "Schwiegertochter", pl: "Schwiegerkinder" },
         cousin: { n: "Cousin/Cousine", m: "Cousin", w: "Cousine", pl: "Cousins" },
+        godparent: { n: "Patenonkel/-tante", m: "Patenonkel", w: "Patentante", pl: "Paten" },
+        godchild: { n: "Patenkind", m: "Patenjunge", w: "Patenm\xE4dchen", pl: "Patenkinder" },
         great_uncle_aunt: { n: "Gro\xDFonkel/-tante", m: "Gro\xDFonkel", w: "Gro\xDFtante", pl: "Gro\xDFonkel und -tanten" },
         great_nephew_niece: { n: "Gro\xDFneffe/-nichte", m: "Gro\xDFneffe", w: "Gro\xDFnichte", pl: "Gro\xDFneffen und -nichten" }
       },
@@ -359,6 +361,8 @@ var require_en = __commonJS({
         sibling_in_law: { n: "Sibling-in-law", m: "Brother-in-law", w: "Sister-in-law", pl: "Siblings-in-law" },
         child_in_law: { n: "Child-in-law", m: "Son-in-law", w: "Daughter-in-law", pl: "Children-in-law" },
         cousin: { n: "Cousin", m: "Cousin", w: "Cousin", pl: "Cousins" },
+        godparent: { n: "Godparent", m: "Godfather", w: "Godmother", pl: "Godparents" },
+        godchild: { n: "Godchild", m: "Godson", w: "Goddaughter", pl: "Godchildren" },
         great_uncle_aunt: { n: "Great-uncle/aunt", m: "Great-uncle", w: "Great-aunt", pl: "Great-uncles and aunts" },
         great_nephew_niece: { n: "Great-nephew/niece", m: "Great-nephew", w: "Great-niece", pl: "Great-nephews and nieces" }
       },
@@ -885,6 +889,27 @@ var require_constants = __commonJS({
       rel("siblings", "sibling", "family", "siblings"),
       rel("step_siblings", "step_sibling", "family", "step_siblings"),
       rel("relatives", "relative", "family", "relatives"),
+      rel(
+        "cousins",
+        "cousin",
+        "family",
+        "cousins",
+        ["cousine", "vetter", "base", "cousin ersten grades"]
+      ),
+      rel(
+        "godparents",
+        "godparent",
+        "family",
+        "godchildren",
+        ["patenonkel", "patentante", "pate", "patin", "gode"]
+      ),
+      rel(
+        "godchildren",
+        "godchild",
+        "family",
+        "godparents",
+        ["patenkind", "patenjunge", "patenm\xE4dchen"]
+      ),
       /* friends */
       rel("friends", "friend", "friends", "friends"),
       rel(
@@ -2084,7 +2109,10 @@ var require_graph = __commonJS({
           "step_children",
           "step_siblings",
           "relatives",
-          "grandparents"
+          "grandparents",
+          "cousins",
+          "godparents",
+          "godchildren"
         ]);
         const famOnly = familyOnly === void 0 ? this.settings.expandFamily !== false : familyOnly;
         const familyReach = /* @__PURE__ */ new Map([[center, true]]);

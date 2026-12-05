@@ -26,6 +26,8 @@ module.exports = {
     sibling_in_law: { n: "Sibling-in-law", m: "Brother-in-law", w: "Sister-in-law", pl: "Siblings-in-law" },
     child_in_law: { n: "Child-in-law", m: "Son-in-law", w: "Daughter-in-law", pl: "Children-in-law" },
     cousin: { n: "Cousin", m: "Cousin", w: "Cousin", pl: "Cousins" },
+    godparent: { n: "Godparent", m: "Godfather", w: "Godmother", pl: "Godparents" },
+    godchild: { n: "Godchild", m: "Godson", w: "Goddaughter", pl: "Godchildren" },
     great_uncle_aunt: { n: "Great-uncle/aunt", m: "Great-uncle", w: "Great-aunt", pl: "Great-uncles and aunts" },
     great_nephew_niece: { n: "Great-nephew/niece", m: "Great-nephew", w: "Great-niece", pl: "Great-nephews and nieces" },
   },

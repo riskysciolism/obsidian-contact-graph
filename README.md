@@ -68,7 +68,7 @@ siblings: []
 | `partner`, `parents`, `children`, `siblings` | core relations (wikilinks) |
 | `step_parents`, `step_children`, `step_siblings` | step relations |
 | `ex_partner`, `ex_friends`, `ex_colleagues`, `ex_neighbors` | former relations |
-| `relatives`, `grandparents`, `friends`, `work`, `neighbors`, `acquaintances`, `other` | remaining relations |
+| `relatives`, `cousins`, `godparents`, `godchildren`, `grandparents`, `friends`, `work`, `neighbors`, `acquaintances`, `other` | remaining relations |
 
 Sections are headings with a technical prefix:
 

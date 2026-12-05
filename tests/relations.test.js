@@ -71,3 +71,35 @@ test("Kontakt aus Namen anlegen: Vorname, weitere Namen, Nachname", async () => 
   assert.match(text, /```contact-card/);
   assert.ok(!("kind" in fm), "kind darf nicht mehr gesetzt werden");
 });
+
+test("Cousin, Patenonkel und Nachbar stehen im Katalog", () => {
+  const { plugin } = fresh();
+  const cousin = plugin.relType("cousins");
+  assert.ok(cousin, "cousins fehlt");
+  assert.equal(cousin.key, "cousin");
+  assert.equal(cousin.group, "family");
+  assert.equal(cousin.inverse, "cousins");
+  const god = plugin.relType("godparents");
+  assert.ok(god, "godparents fehlt");
+  assert.equal(god.key, "godparent");
+  assert.equal(god.inverse, "godchildren");
+  assert.ok(plugin.relType("godchildren"), "godchildren fehlt");
+  assert.equal(plugin.relType("godchildren").inverse, "godparents");
+  assert.ok(plugin.relType("neighbors"), "neighbors fehlt");
+});
+
+test("Neue Beziehungen werden nach Geschlecht gebeugt", () => {
+  const { plugin } = fresh();
+  assert.equal(plugin.relLabel("cousins", "m"), "Cousin");
+  assert.equal(plugin.relLabel("cousins", "w"), "Cousine");
+  assert.equal(plugin.relLabel("godparents", "m"), "Patenonkel");
+  assert.equal(plugin.relLabel("godparents", "w"), "Patentante");
+  assert.equal(plugin.relLabel("neighbors", "w"), "Nachbarin");
+});
+
+test("Patenbeziehung schreibt die Gegenrichtung in godchildren", async () => {
+  const { plugin, vault } = fresh();
+  await plugin.addRelation("Alex Beispiel", "godparents", "Frieda Freund");
+  assert.deepEqual(fmOf(vault, "Alex Beispiel").godparents, ["[[Frieda Freund]]"]);
+  assert.deepEqual(fmOf(vault, "Frieda Freund").godchildren, ["[[Alex Beispiel]]"]);
+});
