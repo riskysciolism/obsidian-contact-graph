@@ -1230,3 +1230,35 @@ select:disabled {
   color: var(--text-normal);
   background: var(--background-modifier-hover);
 }
+
+/* Map opt-in: shown instead of the map until the user allows it */
+.cg-map-consent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-secondary);
+}
+.cg-map-consent-title {
+  font-weight: 600;
+  font-size: 0.9em;
+  color: var(--text-normal);
+}
+.cg-map-consent-text {
+  font-size: 0.82em;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.cg-map-consent-btn {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--interactive-normal);
+  color: var(--text-normal);
+  font-size: 0.85em;
+  cursor: pointer;
+}
+.cg-map-consent-btn:hover { background: var(--interactive-hover); }

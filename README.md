@@ -1,40 +1,91 @@
-# Contact Graph
+# Contact Manager
 
-An Obsidian plugin that turns plain contact notes into a visual relationship network and
-SPA-like contact cards — no Mermaid, no external renderer, no database.
+Turn plain contact notes into a relationship manager: a relationship graph, profile cards,
+journal entries, gift ideas and address sections — rendered from the notes themselves, with no
+database and no account.
 
-Everything lives in the note: frontmatter for facts, `## ...` sections for prose. The
-plugin supplies the design, the notes stay readable on their own.
+Everything lives in the note: frontmatter for facts, `## …` sections for prose. The plugin
+supplies the presentation, the notes stay readable on their own — in other tools, on a phone,
+in a plain text editor.
+
+## Why it exists
+
+Most contact plugins treat the vault as a backend for their own data. This one goes the other
+way: the vault is the source of truth, the plugin is a view on top of it. Delete the plugin and
+every contact, relation and note is still there — only the diagram is gone.
 
 ## Features
 
-- **Relationship graph** in the sidebar or embedded as a `contact-graph` code block:
-  concentric layout by sector (family, friends, work, acquaintances), radial tree for the
-  family branch, blob hulls around people sharing an attribute, hover highlights the path
-  to the centre, PNG export.
-- **Contact cards** rendered from a `contact-card` code block: hero image, contact block,
-  address with map, chips, sections — all editable through dialogs, no need to leave
-  reading view.
-- **Section editor** with preview, maximize, `Ctrl/Cmd+Enter` to save.
-- **Journal** with structured entries (date, type, title, participants, place, summary),
-  filterable per section.
-- **Gift ideas** as a checklist with title, description, link and price.
-- **Completion run** that adds inverse relations, sibling parents and grandparents, reads
-  profile images from `Anhänge/`, and warns about duplicate names.
-- **Bulk edit** for relation and circle across many contacts.
-- **i18n** for UI and relation labels, German and English.
+### Relationship graph
 
-## Install
+- Sidebar view, or embedded in a note as a `contact-graph` code block, centred on any contact
+- Sector layout: family, friends, work, acquaintances — the first step decides the branch
+- Radial family tree: ancestors and descendants in separate halves, generation by generation
+- Blob hulls around people sharing an attribute (circle, gender, any frontmatter field)
+- Hover highlights the path back to the centre, click re-centres, clicking empty space resets
+- Zoom by buttons, `Ctrl`+wheel or two-finger pinch, pan, and PNG export to a configurable folder
+- Placeholders for wikilinks without a note: dashed and orange, clicking creates the note with
+  the inverse relation already filled in
+- Context menu per node: open note, set as centre, add relation, edit contact, copy link
 
-1. Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/contact-graph/`.
-2. Reload Obsidian, then enable **Contact Graph** under *Community plugins*.
+### Contact cards
 
-Or download the ZIP from the releases page and unpack it into the plugins folder.
+- Rendered from a `contact-card` code block; the design lives in the plugin, not in the notes
+- Profile image with crop, zoom and drag — pointer events, so it also works with touch
+- Contact block with birthday and age, address, e-mail, phone, company, last contact
+- Relation chips that open the linked note; drag an image onto the card to set it as picture
+
+### Sections
+
+Configured once in the settings, rendered as boxes in the card; the raw headings are hidden in
+reading view.
+
+| Type | Content |
+| --- | --- |
+| `text` | Free Markdown with links, lists and formatting |
+| `address` | Address plus a map (opt-in, see Privacy) |
+| `journal` | Structured entries: date, type, title, participants, place, summary |
+| `gifts` | Gift ideas with description, link, price and a done checkbox |
+| `graph` | An embedded relationship graph with its own configuration |
+
+Sections with no content stay hidden — except journal, gifts, address and graph, which keep
+their empty state so they stay reachable. Section titles are translated keys, not data:
+switching the language renames nothing in your files.
+
+### Contacts and relations
+
+- Full relation catalogue, gendered: partner, parents, children, siblings, step relations,
+  grandparents, cousins, godparents and godchildren, uncles and aunts, nephews and nieces,
+  in-laws, relatives, friends, colleagues, neighbours, acquaintances, former relations
+- Inverse relations are written automatically: parents ↔ children, godparents ↔ godchildren
+- Labels follow the gender in the note: Cousin/Cousine, Patenonkel/Patentante,
+  Bruder/Schwester, Kollege/Kollegin
+- Circles for filtering the graph, derived from the relation to your own note when not set
+- German and English UI, following Obsidian's language setting
+
+### Workflows
+
+- **Completion run** — adds missing inverse relations, sibling parents, grandparents, name
+  fields and profile images; reports duplicate names instead of guessing
+- **Bulk edit** — set relation and circle for many contacts at once
+- **Duplicate names** — the file name is the identity, so the plugin asks for a suffix instead
+  of silently creating a second note with the same name
+
+## Installation
+
+Community directory: *Settings → Community plugins → Browse → "Contact Manager"*.
+
+Manual: copy `main.js`, `manifest.json` and `styles.css` into
+`<vault>/.obsidian/plugins/contact-manager/`, reload Obsidian and enable the plugin.
+
+> Earlier development builds used the id `contact-graph`. Move
+> `…/.obsidian/plugins/contact-graph/` to `…/.obsidian/plugins/contact-manager/` — `data.json`
+> with your settings comes along.
 
 ## Data model
 
-Frontmatter keys and section headings are **English**, always. There are no legacy
-aliases — a note with `verhaeltnis:` simply has no relation.
+Frontmatter keys and section headings are English, always. There are no legacy aliases: a note
+with `verhaeltnis:` simply has no relation.
 
 ```yaml
 ---
@@ -68,7 +119,16 @@ siblings: []
 | `partner`, `parents`, `children`, `siblings` | core relations (wikilinks) |
 | `step_parents`, `step_children`, `step_siblings` | step relations |
 | `ex_partner`, `ex_friends`, `ex_colleagues`, `ex_neighbors` | former relations |
-| `relatives`, `cousins`, `godparents`, `godchildren`, `grandparents`, `friends`, `work`, `neighbors`, `acquaintances`, `other` | remaining relations |
+| `relatives`, `cousins`, `godparents`, `godchildren` | extended family |
+| `grandparents`, `grandchildren` | grandparent relations |
+| `friends`, `work`, `neighbors`, `acquaintances`, `other` | remaining relations |
+
+Relations are flat lists of wikilinks:
+
+```yaml
+children:
+  - "[[Alex Beispiel]]"
+```
 
 Sections are headings with a technical prefix:
 
@@ -83,16 +143,46 @@ Sections are headings with a technical prefix:
 ## cg-graph
 ```
 
-Custom sections are allowed; the label comes from `src/locales/*` when the id is known,
-otherwise the heading is shown as-is. Old German headings (`## Verlauf`) are renamed to
+Custom sections are allowed; the label comes from the locale files when the id is known,
+otherwise the heading is shown as written. Old German headings (`## Verlauf`) are renamed to
 `## cg-journal` on first read.
 
 ### Duplicate names
 
-The file name is the key for links, the graph and relations. Two people with the same name
-get a suffix in the file name (`Thomas Müller (Feuerwehr).md`); `first_name`/`last_name`
-stay clean. Creating a contact checks the name pair first and asks for a suffix instead of
-failing silently.
+The file name is the key for links, graph and relations. Two people with the same name get a
+suffix in the file name (`Thomas Müller (Feuerwehr).md`) while `first_name`/`last_name` stay
+clean. Creating a contact checks the name pair first and asks for a suffix instead of failing
+silently.
+
+## Code blocks
+
+````markdown
+```contact-card
+```
+````
+
+```contact-graph
+center: Alex Beispiel
+depth: 2
+mode: circle
+photos: true
+height: 420
+```
+
+Without `center`, the note itself is the centre. `mode` takes a frontmatter field or
+`relation`; `sel` filters on its values.
+
+## Privacy
+
+- **No telemetry, no account, no server.** The plugin contacts nothing on its own.
+- **The map is opt-in.** An address is only sent to OpenStreetMap
+  (`nominatim.openstreetmap.org`) after you allow it — in the settings under *Privacy*, or
+  directly in the address section, where a disabled map is replaced by an explanation and a
+  button. Until then the address never leaves your vault.
+- **Once allowed,** the address is sent to OpenStreetMap for geocoding and the map is embedded
+  from `openstreetmap.org`. Nothing else leaves the device.
+- Notes, relations and profile images never leave the vault.
+- Revoke at any time by switching *Map and geocoding* off again.
 
 ## Development
 
@@ -105,8 +195,8 @@ npm run watch   # rebuild on change
 npm test        # node:test + jsdom, no Obsidian needed
 ```
 
-`main.js` is generated — never edit it by hand. It is committed so the plugin can be
-installed straight from the repo.
+`main.js` is generated — never edit it by hand. It is committed so the plugin can be installed
+straight from the repo.
 
 ### Layout
 
@@ -130,16 +220,15 @@ tests/           node:test suites plus a jsdom Obsidian mock
 
 ### Conventions
 
-- **English, always:** frontmatter keys, section headings, code identifiers, commit
-  messages, test names.
-- **No German fallbacks.** If a key is missing, it is missing — do not add alias maps that
-  read old field names.
+- **English, always:** frontmatter keys, section headings, code identifiers, commit messages,
+  test names.
+- **No German fallbacks.** If a key is missing, it is missing — no alias maps for old fields.
 - **Every user-facing string goes through `t()`** and exists in `de.js` **and** `en.js`.
-  English is the fallback language for missing keys and missing locales.
+  English is the fallback for missing keys and missing locales.
 - **No real names** in code, fixtures, comments or docs. Test data is invented
   (`Andrea Beispiel`, `Kim Beispiel`, …).
-- **Icons are Lucide**, rendered with `setIcon()` through `iconButton()` /
-  `textIconButton()` in `src/util.js` — no emoji in buttons.
+- **Icons are Lucide**, rendered with `setIcon()` via `iconButton()` / `textIconButton()` in
+  `src/util.js` — no emoji in buttons.
 - **Dates** use `<input type="date">`, stored as `YYYY-MM-DD`.
 
 See `AGENTS.md` for the rules an automated agent has to follow when working on this repo.

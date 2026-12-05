@@ -26,6 +26,7 @@ const DEFAULT_SETTINGS = {
   ],
   relTypes: null,   // null = use the default catalogue below
   circleField: "circle",
+  mapEnabled: false,   // opt-in: sends the address to OpenStreetMap/Nominatim
   circleFallback: true,
   exportFolder: "30_Resources/34_Assets/Relations",
   types: {

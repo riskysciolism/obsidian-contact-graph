@@ -1,9 +1,9 @@
 {
-  "id": "contact-graph",
-  "name": "Contact Graph",
-  "version": "0.53.0",
+  "id": "contact-manager",
+  "name": "Contact Manager",
+  "version": "0.60.0",
   "minAppVersion": "1.4.0",
-  "description": "Beziehungsnetz der Kontakte als Ringdiagramm in der Seitenleiste.",
+  "description": "Turn contact notes into a relationship manager: graph, profile cards, journal and gift ideas. Fully local.",
   "author": "riskysciolism",
   "isDesktopOnly": false
 }

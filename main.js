@@ -134,6 +134,9 @@ var require_de = __commonJS({
         "settings.blobOpacity.desc": "F\xFCllung der Gelee-H\xFCllen, 0,05 bis 0,40.",
         "settings.blobPad.name": "Blob-Rand",
         "settings.blobPad.desc": "Wie weit die H\xFClle \xFCber die Knoten hinausreicht, in Pixeln.",
+        "settings.map.name": "Karte und Geocoding",
+        "settings.map.desc": "Erlaubt das Aufl\xF6sen von Adressen \xFCber OpenStreetMap und das Einbetten der Karte. Schickt die Adresse an nominatim.openstreetmap.org.",
+        "settings.privacy.heading": "Privatsph\xE4re",
         "settings.exportFolder.name": "Export-Ordner",
         "settings.exportFolder.desc": "Wohin die PNG-Datei geschrieben wird.",
         "settings.depth.direct": "nur direkt",
@@ -195,6 +198,9 @@ var require_de = __commonJS({
         "ui.mapOpen": "In OpenStreetMap \xF6ffnen",
         "ui.mapLoading": "Karte l\xE4dt \u2026",
         "ui.mapUnavailable": "Karte nicht verf\xFCgbar.",
+        "ui.mapConsentTitle": "Karte deaktiviert",
+        "ui.mapConsentText": "F\xFCr die Karte wird die Adresse an OpenStreetMap (nominatim.openstreetmap.org) gesendet. Ohne deine Zustimmung passiert das nicht.",
+        "ui.mapConsentButton": "Karte erlauben",
         "ui.commandCompleteContacts": "Kontakte vervollst\xE4ndigen",
         "ui.addSectionName": "Name hinzuf\xFCgen \u2026",
         "ui.nothingSelected": "Nichts ausgew\xE4hlt.",
@@ -457,6 +463,9 @@ var require_en = __commonJS({
         "settings.blobOpacity.desc": "Fill of the jelly hulls, 0.05 to 0.40.",
         "settings.blobPad.name": "Blob padding",
         "settings.blobPad.desc": "How far the hull extends beyond the nodes, in pixels.",
+        "settings.map.name": "Map and geocoding",
+        "settings.map.desc": "Resolves addresses through OpenStreetMap and embeds the map. Sends the address to nominatim.openstreetmap.org.",
+        "settings.privacy.heading": "Privacy",
         "settings.exportFolder.name": "Export folder",
         "settings.exportFolder.desc": "Where the PNG file is written.",
         "settings.depth.direct": "direct only",
@@ -518,6 +527,9 @@ var require_en = __commonJS({
         "ui.mapOpen": "Open in OpenStreetMap",
         "ui.mapLoading": "Map is loading \u2026",
         "ui.mapUnavailable": "Map not available.",
+        "ui.mapConsentTitle": "Map disabled",
+        "ui.mapConsentText": "The map sends the address to OpenStreetMap (nominatim.openstreetmap.org). Nothing is sent until you allow it.",
+        "ui.mapConsentButton": "Allow map",
         "ui.commandCompleteContacts": "Complete contacts",
         "ui.addSectionName": "Add section name \u2026",
         "ui.nothingSelected": "Nothing selected.",
@@ -761,6 +773,8 @@ var require_constants = __commonJS({
       relTypes: null,
       // null = use the default catalogue below
       circleField: "circle",
+      mapEnabled: false,
+      // opt-in: sends the address to OpenStreetMap/Nominatim
       circleFallback: true,
       exportFolder: "30_Resources/34_Assets/Relations",
       types: {
@@ -4240,6 +4254,12 @@ var require_settings = __commonJS({
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
         }));
+        containerEl.createEl("h3", { text: tr("settings.privacy.heading") });
+        new Setting(containerEl).setName(tr("settings.map.name")).setDesc(tr("settings.map.desc")).addToggle((tg) => tg.setValue(this.plugin.settings.mapEnabled === true).onChange(async (v) => {
+          this.plugin.settings.mapEnabled = v;
+          await this.plugin.saveData(this.plugin.settings);
+          this.plugin.refreshAll();
+        }));
         new Setting(containerEl).setName(tr("settings.exportFolder.name")).setDesc(tr("settings.exportFolder.desc")).addText((t) => t.setValue(this.plugin.settings.exportFolder).onChange(async (v) => {
           this.plugin.settings.exportFolder = v.trim();
           await this.plugin.saveData(this.plugin.settings);
@@ -5186,6 +5206,19 @@ var require_plugin = __commonJS({
           return;
         }
         parent.createDiv({ cls: "cg-address-text", text: address });
+        if (!this.settings.mapEnabled) {
+          const consent = parent.createDiv({ cls: "cg-map cg-map-consent" });
+          consent.createDiv({ cls: "cg-map-consent-title", text: tr("ui.mapConsentTitle") });
+          consent.createDiv({ cls: "cg-map-consent-text", text: tr("ui.mapConsentText") });
+          const btn = consent.createEl("button", { cls: "cg-map-consent-btn", text: tr("ui.mapConsentButton") });
+          btn.setAttribute("type", "button");
+          btn.onclick = async () => {
+            this.settings.mapEnabled = true;
+            await this.saveData(this.settings);
+            this.refreshAll();
+          };
+          return;
+        }
         const box = parent.createDiv({ cls: "cg-map" });
         box.setText(tr("ui.mapLoading"));
         try {

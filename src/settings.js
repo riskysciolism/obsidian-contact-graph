@@ -197,6 +197,18 @@ class ContactGraphSettings extends PluginSettingTab {
           this.plugin.refresh();
         }));
 
+    containerEl.createEl("h3", { text: tr("settings.privacy.heading") });
+
+    new Setting(containerEl)
+      .setName(tr("settings.map.name"))
+      .setDesc(tr("settings.map.desc"))
+      .addToggle((tg) => tg.setValue(this.plugin.settings.mapEnabled === true)
+        .onChange(async (v) => {
+          this.plugin.settings.mapEnabled = v;
+          await this.plugin.saveData(this.plugin.settings);
+          this.plugin.refreshAll();
+        }));
+
     new Setting(containerEl)
       .setName(tr("settings.exportFolder.name"))
       .setDesc(tr("settings.exportFolder.desc"))

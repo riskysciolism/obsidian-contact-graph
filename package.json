@@ -1,10 +1,10 @@
 {
-  "name": "obsidian-contact-graph",
-  "version": "0.53.0",
+  "name": "obsidian-contact-manager",
+  "version": "0.60.0",
   "private": false,
   "description": "Obsidian plugin: relationship graph and SPA-like contact cards from plain contact notes",
   "scripts": {
-    "build": "esbuild src/index.js --bundle --format=cjs --platform=node --external:obsidian --banner:js=\"/* contact-graph — generated from src/. Do not edit directly. */\" --outfile=main.js",
+    "build": "esbuild src/index.js --bundle --format=cjs --platform=node --external:obsidian --banner:js=\"/* contact-graph \u2014 generated from src/. Do not edit directly. */\" --outfile=main.js",
     "watch": "esbuild src/index.js --bundle --format=cjs --platform=node --external:obsidian --outfile=main.js --watch",
     "test": "node --test tests/*.test.js"
   },

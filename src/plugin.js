@@ -690,6 +690,21 @@ class ContactGraph extends Plugin {
       return;
     }
     parent.createDiv({ cls: "cg-address-text", text: address });
+
+    if (!this.settings.mapEnabled) {
+      const consent = parent.createDiv({ cls: "cg-map cg-map-consent" });
+      consent.createDiv({ cls: "cg-map-consent-title", text: tr("ui.mapConsentTitle") });
+      consent.createDiv({ cls: "cg-map-consent-text", text: tr("ui.mapConsentText") });
+      const btn = consent.createEl("button", { cls: "cg-map-consent-btn", text: tr("ui.mapConsentButton") });
+      btn.setAttribute("type", "button");
+      btn.onclick = async () => {
+        this.settings.mapEnabled = true;
+        await this.saveData(this.settings);
+        this.refreshAll();
+      };
+      return;
+    }
+
     const box = parent.createDiv({ cls: "cg-map" });
     box.setText(tr("ui.mapLoading"));
     try {
