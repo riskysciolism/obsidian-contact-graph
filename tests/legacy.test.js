@@ -56,7 +56,7 @@ test("alte Abschnittsüberschrift wird umbenannt", async () => {
 
 test("kreisOf liest nur circle", () => {
   const files = new Map([[`${CONTACT_FOLDER}/Lena Alt.md`, LEGACY]]);
-  const { plugin } = loadPlugin({ files, settings: { kreisFallback: false } });
+  const { plugin } = loadPlugin({ files, settings: { circleFallback: false } });
   const { notes } = plugin.buildGraph();
-  assert.deepEqual(plugin.kreisOf("Lena Alt", notes), []);
+  assert.deepEqual(plugin.circleOf("Lena Alt", notes), []);
 });

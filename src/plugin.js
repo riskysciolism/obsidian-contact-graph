@@ -1,14 +1,15 @@
 const { Plugin, Notice, Menu, MarkdownRenderer } = require("obsidian");
-const { VIEW_TYPE, DEFAULT_SETTINGS, DEFAULT_SECTIONS, ROLE, ROLE_M, ROLE_W, SECTORS, PALETTE, THEME_PALETTE, THEME_GROUP_COLOR, THEME_KIND, DEFAULT_REL_TYPES, normalizeGroup, relTypeByValue, sectionHeading, sectionLabel, sectionText, groupLabel } = require("./constants");
+const { VIEW_TYPE, DEFAULT_SETTINGS, DEFAULT_SECTIONS, ROLE, ROLE_M, ROLE_W, SECTORS, PALETTE, THEME_PALETTE, THEME_GROUP_COLOR, THEME_KIND, DEFAULT_REL_TYPES, normalizeGroup, relTypeByValue, sectionHeading, sectionLabel, sectionText, groupLabel, settingsTypeKey, migrateTypes } = require("./constants");
 const { t: tr, detectLocale } = require("./i18n");
-const { clean, asList, esc, blobPath, attachGraphHover, attachZoom } = require("./util");
-const { scanSections, parseJournal, formatJournal, parseGifts, formatGift } = require("./markdown");
+const { clean, asList, esc, sanitizeFileName, blobPath, attachGraphHover, attachZoom } = require("./util");
+const { scanSections, parseJournal, formatJournal, parseGifts, formatGift, readFrontmatter } = require("./markdown");
 const { ContactStore } = require("./store");
 const { sectorLayout, GraphBuilder } = require("./graph");
 const { ContactGraphView } = require("./view");
 const { ContactGraphSettings } = require("./settings");
 const { iconButton, setButtonIcon, textIconButton } = require("./util");
 const { ConfirmModal, JournalEntryModal, GiftModal, CompletionModal, ContactModal, BulkModal, SectionEditModal, GraphConfigModal } = require("./modals");
+const { attachGraphContextMenu: wireGraphContextMenu } = require("./graphmenu");
 
 class ContactGraph extends Plugin {
   get graph() {
@@ -16,7 +17,7 @@ class ContactGraph extends Plugin {
     return this._graph;
   }
 
-  /* Gespeicherte Abschnitte auf Kennungen und technische Überschriften heben */
+  /* Normalize saved sections to ids and technical headings */
   normalizeSections() {
     const list = Array.isArray(this.settings.sections) ? this.settings.sections : null;
     if (!list) return;
@@ -46,7 +47,15 @@ class ContactGraph extends Plugin {
 
   async onload() {
     this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
-    this.settings.types = Object.assign({}, DEFAULT_SETTINGS.types, this.settings.types || {});
+    this.settings.types = migrateTypes(Object.assign({}, DEFAULT_SETTINGS.types, this.settings.types || {}));
+    if (this.settings.kreisField !== undefined) {
+      this.settings.circleField = this.settings.kreisField;
+      delete this.settings.kreisField;
+    }
+    if (this.settings.kreisFallback !== undefined) {
+      this.settings.circleFallback = this.settings.kreisFallback;
+      delete this.settings.kreisFallback;
+    }
     detectLocale();
     this.normalizeSections();
     if (Array.isArray(this.settings.sections) && !this.settings.sections.some((s) => s.type === "graph")) {
@@ -65,7 +74,7 @@ class ContactGraph extends Plugin {
       }
     });
 
-    this.addRibbonIcon("share-2", "Beziehungsgraph", () => this.openView());
+    this.addRibbonIcon("share-2", tr("ui.ribbonTitle"), () => this.openView());
     this.addCommand({ id: "open-graph", name: tr("ui.commandOpen"), callback: () => this.openView() });
     this.registerMarkdownCodeBlockProcessor("contact-graph", (src, el, ctx) => {
       const name = (ctx.sourcePath || "").split("/").pop().replace(/\.md$/, "");
@@ -79,7 +88,7 @@ class ContactGraph extends Plugin {
 
     this.addCommand({
       id: "contact-edit",
-      name: "Kontakt bearbeiten",
+      name: "Edit contact",
       callback: () => {
         const active = this.app.workspace.getActiveFile();
         const name = active && active.path.startsWith(this.settings.folder + "/") ? active.basename : null;
@@ -90,12 +99,12 @@ class ContactGraph extends Plugin {
 
     this.addCommand({
       id: "contact-new",
-      name: "Neuen Kontakt anlegen",
+      name: "Create contact",
       callback: () => new ContactModal(this.app, this, { isNew: true }).open(),
     });
 
     this.addCommand({
-      id: "bulk-verhaeltnis",
+      id: "bulk-relation",
       name: tr("ui.bulkTitle"),
       callback: () => new BulkModal(this.app, this).open(),
     });
@@ -108,12 +117,12 @@ class ContactGraph extends Plugin {
 
     this.addCommand({
       id: "toggle-photos",
-      name: "Fotos/Namen umschalten",
+      name: "Toggle photos/names",
       callback: async () => {
         this.settings.showPhotos = !this.settings.showPhotos;
         await this.saveData(this.settings);
         this.refresh();
-        new Notice(this.settings.showPhotos ? "Profilbilder an" : "Namen statt Bildern");
+        new Notice(this.settings.showPhotos ? "Profile pictures on" : "Names instead of images");
       },
     });
     this.addSettingTab(new ContactGraphSettings(this));
@@ -139,24 +148,24 @@ class ContactGraph extends Plugin {
 
   planCompletion() { return this.graph.planCompletion(); }
 
-  /* Profilbilder und Namensfelder */
+  /* Profile pictures and name fields */
   auxIssues(notes) { return this.graph.auxIssues(notes); }
 
-  /* Verlaufseintrag anhängen */
-  /* Kreis und Verhältnis aus den Beziehungen zur Ich-Person ableiten */
+  /* Append journal entry */
+  /* Derive circle and relation from relations to the self note */
   autoMeta(name) { return this.graph.autoMeta(name); }
 
-  /* Nach dem Verknüpfen mit mir: Verhältnis und Kreis setzen, wenn leer */
+  /* After linking with me: set relation and circle when empty */
   async applyAutoMeta(target, field) { return this.store.applyAutoMeta(target, field); }
 
-  /* Profilbild aus einer Datei übernehmen und im Anhänge-Ordner ablegen */
+  /* Take profile picture from a file and store it in the attachments folder */
   async setContactImage(name, file) {
     const ok = await this.store.setImage(name, file);
     if (ok) { new Notice(`Profilbild gesetzt: ${name}`); this.refreshAll(); }
     return ok;
   }
 
-  /* Aus einem Namen einen Kontakt anlegen: Vorname, weitere Namen, Nachname */
+  /* Create a contact from a name: first name, middle names, last name */
   splitName(full) { return this.store.splitName(full); }
 
   async createContactFromName(fullName) { return this.store.createContact(fullName); }
@@ -173,8 +182,22 @@ class ContactGraph extends Plugin {
 
   async applyCompletion(plan) { return this.store.applyCompletion(plan); }
 
+  /* Make `name`'s relations mutual with its contacts; add-only, never removes */
+  async syncRelations(name) {
+    const plan = this.graph.syncPlan(name);
+    if (!plan.length) return 0;
+    const res = await this.store.applyCompletion(plan);
+    return res.added;
+  }
 
-  /* ---------------- Graph als Codeblock ---------------- */
+  /* Relation conflicts (multiple groups) involving `name` */
+  conflictsFor(name) {
+    const notes = this.contacts();
+    return this.graph.conflictIssues(notes).filter((c) => c.name === name || c.other === name);
+  }
+
+
+  /* ---------------- Graph as code block ---------------- */
 
   parseBlockConfig(src) {
     const cfg = {};
@@ -205,7 +228,7 @@ class ContactGraph extends Plugin {
     const center = cfg.center || noteName;
     const { notes, rel } = this.buildGraph();
     if (!notes[center]) {
-      el.createEl("p", { cls: "cg-hint", text: `Kontakt „${center}" nicht gefunden.` });
+      el.createEl("p", { cls: "cg-hint", text: `Contact "${center}" not found.` });
       return;
     }
 
@@ -215,12 +238,15 @@ class ContactGraph extends Plugin {
     const photos = cfg.photos === true;
     const familyOnly = cfg.expand ? String(cfg.expand).toLowerCase() !== "all" : undefined;
 
-    /* Typen fürs Rendern ausblenden */
+    /* Hide types for rendering */
     const savedTypes = this.settings.types;
     const disabled = cfg.types || cfg.hide || [];
     if (disabled.length) {
+      const disabledKeys = new Set(disabled.map(settingsTypeKey));
       const copy = {};
-      for (const [k, v] of Object.entries(savedTypes)) copy[k] = Object.assign({}, v, { enabled: !disabled.includes(k) });
+      for (const [k, v] of Object.entries(savedTypes)) {
+        copy[k] = Object.assign({}, v, { enabled: !disabledKeys.has(settingsTypeKey(k)) });
+      }
       this.settings.types = copy;
     }
 
@@ -232,6 +258,7 @@ class ContactGraph extends Plugin {
       if (svgEl) {
         attachGraphHover(svgEl);
         attachZoom(wrap, svgEl, this._zoomState || (this._zoomState = { z: 1 }));
+        this.attachGraphContextMenu(svgEl, { center, notes, found, edges });
         if (cfg.height) wrap.style.maxHeight = `${cfg.height}px`;
       }
       if (found.size <= 1) {
@@ -252,7 +279,7 @@ class ContactGraph extends Plugin {
     }
   }
 
-  /* Aktuelle Ansicht in die offene Notiz schreiben */
+  /* Write current view into the open note */
   async saveConfigToNote(center, cfg) {
     const file = this.app.workspace.getActiveFile();
     if (!file) { new Notice(tr("ui.noNote")); return null; }
@@ -274,21 +301,21 @@ class ContactGraph extends Plugin {
     return file.path;
   }
 
-  /* ---------------- Karten-Renderer ---------------- */
+  /* ---------------- Card renderer ---------------- */
 
   async renderContactCard(el, name, ctx) {
     el.empty();
     this.normalizeSections();
     await this.store.migrateSections(name);
-    const file = this.app.vault.getAbstractFileByPath(`${this.settings.folder}/${name}.md`);
-    if (!file) { el.createEl("p", { text: `Kontakt „${name}" nicht gefunden.` }); return; }
-    const cache = this.app.metadataCache.getFileCache(file);
-    const fm = (cache && cache.frontmatter) || {};
+    const file = this.app.vault.getAbstractFileByPath(this.store.path(name));
+    if (!file) { el.createEl("p", { text: `Contact "${name}" not found.` }); return; }
     const body = await this.app.vault.read(file);
+    /* Parse from the file text, not the metadata cache, which lags after a write */
+    const fm = readFrontmatter(body);
 
     const card = el.createDiv({ cls: "cg-card" });
 
-    /* Profilkarte: Bild, Name, Daten und Beziehungen in einem Block */
+    /* Profile card: picture, name, data and relations in one block */
     const profile = card.createDiv({ cls: "cg-profile" });
 
     const media = profile.createDiv({ cls: "cg-profile-media" });
@@ -309,11 +336,6 @@ class ContactGraph extends Plugin {
       media.createDiv({ cls: "cg-profile-initials",
         text: name.split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() });
     }
-    media.createDiv({ cls: "cg-profile-shade" });
-
-    const editBtn = iconButton(media, "pencil", tr("ui.editContact"),
-      () => new ContactModal(this.app, this, { name }).open(), "cg-profile-edit");
-
     const reloadCard = () => this.renderContactCard(el, name, ctx);
     const applyImage = async (file) => {
       if (!file || !/^image\//.test(file.type || "image/")) return;
@@ -329,10 +351,10 @@ class ContactGraph extends Plugin {
       if (f) await applyImage(f);
     };
 
-    const reloadBtn = iconButton(media, "refresh-cw", tr("ui.reloadCard"),
-      () => this.renderContactCard(el, name, ctx), "cg-profile-edit cg-profile-reload");
-
-    const idBox = media.createDiv({ cls: "cg-profile-id" });
+    /* Name, data and relations beside the picture */
+    const bodyBox = profile.createDiv({ cls: "cg-profile-body" });
+    const headRow = bodyBox.createDiv({ cls: "cg-profile-head" });
+    const idBox = headRow.createDiv({ cls: "cg-profile-id" });
     idBox.createEl("h1", { text: name, cls: "cg-profile-name" });
     const roleParts = [fm.position, fm.company].filter(Boolean);
     const roleText = roleParts.length ? roleParts.join(" · ") : (fm.arbeit || "");
@@ -340,12 +362,15 @@ class ContactGraph extends Plugin {
     const badges = idBox.createDiv({ cls: "cg-badges" });
     const addBadge = (text, cls) => { if (text) badges.createEl("span", { cls: `cg-badge ${cls || ""}`, text: String(text) }); };
     const auto = this.autoMeta(name) || null;
-    addBadge(groupLabel(fm.circle || (auto && auto.group)), "cg-badge-kreis");
+    addBadge(groupLabel(fm.circle || (auto && auto.group)), "cg-badge-circle");
     addBadge(fm.relation || (auto && auto.label), "cg-badge-verh");
-    addBadge(fm.gender === "m" ? "männlich" : fm.gender === "w" ? "weiblich" : "", "cg-badge-muted");
+    addBadge(fm.gender === "m" ? "male" : fm.gender === "w" ? "female" : "", "cg-badge-muted");
 
-    /* Daten und Beziehungen im selben Block */
-    const bodyBox = profile.createDiv({ cls: "cg-profile-body" });
+    const tools = headRow.createDiv({ cls: "cg-profile-tools" });
+    iconButton(tools, "pencil", tr("ui.editContact"),
+      () => new ContactModal(this.app, this, { name }).open());
+    iconButton(tools, "refresh-cw", tr("ui.reloadCard"), () => reloadCard());
+
     const rows = bodyBox.createDiv({ cls: "cg-inforows" });
     const addRow = (label, value) => {
       if (value === undefined || value === null || value === "") return;
@@ -366,7 +391,7 @@ class ContactGraph extends Plugin {
     addRow("Firma", fm.company);
     addRow("Zuletzt", fm.last_contact);
 
-    /* Beziehungen: alle Typen aus dem Katalog */
+    /* Relations: all types from the catalogue */
     const relBox = bodyBox.createDiv({ cls: "cg-relbox" });
     const allNotes2 = this.contacts();
     for (const rt of (this.settings.relTypes || DEFAULT_REL_TYPES)) {
@@ -378,25 +403,25 @@ class ContactGraph extends Plugin {
       for (const other of names) {
         const ofm = (allNotes2[other] || {}).fm || {};
         const chip = chips.createEl("span", { cls: "cg-chip cg-chip-link", text: other });
-        chip.setAttribute("title", `${other} · ${this.relLabel(rt.field, ofm.geschlecht)}`);
+        chip.setAttribute("title", `${other} · ${this.relLabel(rt.field, ofm.gender)}`);
         chip.onclick = () => this.app.workspace.openLinkText(other, file.path, false);
       }
     }
-    /* Abschnitte */
+    /* Sections */
     const sections = this.parseSections(body);
     const secWrap = card.createDiv({ cls: "cg-sections" });
     const shown = [];
     for (const sec of (this.settings.sections || [])) {
       const text = sectionText(sections, sec);
-      if (text === undefined) continue;                 // gibt es in dieser Notiz nicht
-      shown.push(sectionHeading(sec));                            // Überschrift wird trotzdem versteckt
+      if (text === undefined) continue;                 // does not exist in this note
+      shown.push(sectionHeading(sec));                            // heading is still hidden
       const empty = !text.trim();
       const keepsEmpty = sec.type === "journal" || sec.type === "graph" || sec.type === "address";
-      if (empty && !keepsEmpty) continue;               // leere Textkästen weglassen
+      if (empty && !keepsEmpty) continue;               // skip empty text boxes
       this.renderSection(secWrap, sec, text, file, name, el, ctx);
     }
 
-    /* Abschnitt hinzufügen */
+    /* Add section */
     const addWrap = card.createDiv({ cls: "cg-addsection" });
     const addBtn = textIconButton(addWrap, "plus", tr("section.add"), null, "cg-add-btn");
     addBtn.onclick = (ev) => {
@@ -410,7 +435,7 @@ class ContactGraph extends Plugin {
             await this.app.vault.process(file, (c) => c.replace(/\s*$/, "") + `\n\n## ${sectionHeading(sec)}\n`);
             new Notice(tr("ui.sectionAdded", { title: sectionLabel(sec) }));
             this.renderContactCard(el, name, ctx);
-            // direkt zum Ausfüllen öffnen
+            // open for editing directly
             setTimeout(() => {
               if (sec.type === "graph") {
                 new GraphConfigModal(this.app, this, name, sectionHeading(sec), "",
@@ -434,7 +459,7 @@ class ContactGraph extends Plugin {
     this.hideRawSections(el, shown, ctx, file);
   }
 
-  /* Rohe Überschriften der Abschnitte ausblenden, die als Kasten erscheinen */
+  /* Hide raw section headings that appear as boxes */
   hideRawSections(el, titles, ctx, file) {
     if (!titles || !titles.length) return;
     const root = el.closest(".markdown-preview-view") || el.closest(".markdown-reading-view");
@@ -442,7 +467,7 @@ class ContactGraph extends Plugin {
 
     const hide = (node) => { if (node && node.classList) node.classList.add("cg-hidden-section"); };
 
-    /* Überschriften stecken je nach Ansicht direkt oder in einem Wrapper */
+    /* Headings are placed directly or inside a wrapper depending on the view */
     const headingOf = (node) => {
       if (!node || !node.tagName) return null;
       if (/^H[1-6]$/.test(node.tagName)) return node;
@@ -500,7 +525,7 @@ class ContactGraph extends Plugin {
     const delBtn = iconButton(tools, "trash-2", tr("ui.removeSection"), null, "cg-icon-sm");
     delBtn.onclick = () => {
       new ConfirmModal(this.app, tr("ui.sectionRemoveConfirm", { title: sectionLabel(sec) }),
-        "Überschrift und Inhalt werden aus der Notiz gelöscht.",
+        "Heading and content will be deleted from the note.",
         async () => {
           await this.removeSection(name, sectionHeading(sec));
           new Notice(tr("ui.sectionRemoved", { title: sectionLabel(sec) }));
@@ -521,7 +546,7 @@ class ContactGraph extends Plugin {
         const listWrap = body.createDiv({ cls: "cg-journal" });
         if (!entries.length) {
           listWrap.createEl("div", { cls: "cg-chip-empty",
-            text: filter.length ? `Noch keine Einträge (${sec.filter}).` : tr("ui.noEntries") });
+            text: filter.length ? `No entries yet (${sec.filter}).` : tr("ui.noEntries") });
         }
         for (const e of entries) {
           const entryIdx = all.indexOf(e);
@@ -567,7 +592,7 @@ class ContactGraph extends Plugin {
           }
         }
 
-        /* Altbestand: einfache "- Eintrag"-Zeilen weiter anzeigen */
+        /* Legacy: keep showing simple "- entry" lines */
         const legacy = String(text).split("\n").map((l) => l.trim())
           .filter((l) => l.startsWith("- ")).map((l) => l.slice(2).trim());
         if (legacy.length && !filter.length) {
@@ -707,7 +732,7 @@ class ContactGraph extends Plugin {
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const view = leaf && leaf.view;
       if (view && view.previewMode && typeof view.previewMode.rerender === "function") {
-        try { view.previewMode.rerender(true); } catch (err) { /* Ansicht geschlossen */ }
+        try { view.previewMode.rerender(true); } catch (err) { /* view closed */ }
       }
     }
   }
@@ -727,6 +752,9 @@ class ContactGraph extends Plugin {
 
   walk(rel, notes, center, depth, familyOnly) { return this.graph.walk(rel, notes, center, depth, familyOnly); }
 
+  /* Right-click menu on nodes and empty space; shared by view and code block */
+  attachGraphContextMenu(svgEl, ctx) { return wireGraphContextMenu(this, svgEl, ctx); }
+
   /* ---------------- SVG ---------------- */
 
   photoURI(name, notes) {
@@ -738,8 +766,9 @@ class ContactGraph extends Plugin {
       if (m) target = this.app.metadataCache.getFirstLinkpathDest(m[1].trim(), "");
     }
     if (!target) {
-      const guess = this.app.metadataCache.getFirstLinkpathDest(name + ".png", "");
-      target = guess || this.app.metadataCache.getFirstLinkpathDest(name + ".jpg", "");
+      const safeName = sanitizeFileName(name);
+      const guess = this.app.metadataCache.getFirstLinkpathDest(safeName + ".png", "");
+      target = guess || this.app.metadataCache.getFirstLinkpathDest(safeName + ".jpg", "");
     }
     if (!target) return null;
     try { return this.app.vault.adapter.getResourcePath(target.path); } catch (e) { return null; }
@@ -750,8 +779,8 @@ class ContactGraph extends Plugin {
     return list.find((x) => x.field === field) || null;
   }
 
-  /* Rolle eines Knotens im Bild — auch für Tests ohne DOM */
-  roleFor(name, info, notes, center) {
+  /* Role of a node in the graph — also for tests without DOM */
+  roleFor(name, info, notes, center, primaryKind) {
     const isCenter = name === center;
     const isMe = name === this.settings.selfNote;
     if (isCenter) return isMe ? tr("roles.me") : "";
@@ -766,16 +795,18 @@ class ContactGraph extends Plugin {
     if (key === "relation") {
       const own = clean((notes[name] && notes[name].fm && notes[name].fm.relation) || "");
       const mine = clean((notes[center] && notes[center].fm && notes[center].fm.relation) || "");
-      role = this.verhaeltnisLabel(own || mine, g) || role;
+      role = this.relationLabel(own || mine, g) || role;
     }
     if ((info.path || []).length === 1) {
-      const single = this.relLabel(info.path[0], g);
+      /* Direct relation: use the kind that won the sector, not the first found */
+      const kind = primaryKind || info.path[0];
+      const single = this.relLabel(kind, g);
       if (single) role = single;
     }
     if (notes[name] && notes[name].ghost) {
       const gk = ROLE_M[key] || ROLE_W[key] || ROLE[key] || "";
       const gRole = gk ? this.relKeyLabel(gk, g)
-        : ((info.path || []).length === 1 ? this.relLabel(info.path[0], g) : "");
+        : ((info.path || []).length === 1 ? this.relLabel(primaryKind || info.path[0], g) : "");
       role = gRole || this.relLabel("bekannte", g);
     } else if (!role) {
       role = this.pathRole(name, info, notes, g);
@@ -783,18 +814,18 @@ class ContactGraph extends Plugin {
     return role;
   }
 
-  /* Bezeichnung aus dem Pfad: direkt = Beziehung, indirekt = "Vater von Alex" */
+  /* Label from path: direct = relation, indirect = "Father of Alex" */
   pathRole(name, info, notes, gender) {
     const kinds = info.path || [];
     const last = kinds[kinds.length - 1];
     const g = String(gender || "").toLowerCase();
-    const neutral = this.relLabel("bekannte", g);
+    const neutral = this.relLabel("acquaintances", g);
     let word = "";
     if (last === "relation") {
       const v = (notes[name] && notes[name].fm.relation) || "";
-      word = this.verhaeltnisLabel(clean(v), g);
+      word = this.relationLabel(clean(v), g);
     } else if (last === "parent") {
-      word = this.relLabel("kinder", g);
+      word = this.relLabel("children", g);
     } else if (this.relType(last)) {
       word = this.relLabel(last, g);
     }
@@ -826,8 +857,8 @@ class ContactGraph extends Plugin {
     return t ? (t.pl || t.n) : field;
   }
 
-  /* verhaeltnis: neutral gespeichert, geschlechtsspezifisch angezeigt */
-  verhaeltnisLabel(value, gender) {
+  /* relation: stored neutrally, displayed gender-specific */
+  relationLabel(value, gender) {
     if (!value) return "";
     const rt = this.relType(String(value)) || relTypeByValue(value);
     if (!rt) return String(value);
@@ -837,11 +868,11 @@ class ContactGraph extends Plugin {
     return rt.n;
   }
 
-  kreisOf(name, notes) { return this.graph.kreisOf(name, notes); }
+  circleOf(name, notes) { return this.graph.circleOf(name, notes); }
 
   attrValues(name, notes, field) {
     const fm = (notes[name] && notes[name].fm) || {};
-    if (field === "circle") return this.kreisOf(name, notes);
+    if (field === "circle") return this.circleOf(name, notes);
     if (field === "last_name") {
       const parts = String(name).trim().split(/\s+/);
       return parts.length ? [parts[parts.length - 1]] : [];
@@ -852,7 +883,7 @@ class ContactGraph extends Plugin {
     return arr.map((v) => clean(v)).filter(Boolean);
   }
 
-  /* Layout ohne Seiteneffekte: Positionen, Sektoren, Flächen */
+  /* Layout without side effects: positions, sectors, areas */
   computeLayout(center, notes, found, edges, opts) {
     const probe = sectorLayout({ center, found, edges, notes, W: 0, H: 0,
       relType: (f) => this.relType(f) });
@@ -875,6 +906,7 @@ class ContactGraph extends Plugin {
     return {
       center, W, H, cx, cy, pos, wedge,
       sectorOf: probe.sectorOf,
+      primaryKind: probe.primaryKind,
       bounds: probe.bounds,
       sectorCounts: probe.counts,
       maxR,
@@ -887,13 +919,13 @@ class ContactGraph extends Plugin {
 
   svg(center, notes, found, edges, opts) {
     const L = this.computeLayout(center, notes, found, edges, opts);
-    const { W, H, cx, cy, pos, sectorOf, wedge } = L;
+    const { W, H, cx, cy, pos, sectorOf, wedge, primaryKind } = L;
     const maxR = L.maxR;
     const photos = L.photos;
     const mode = L.mode;
     const sel = L.sel;
 
-    const styleFor = (kind) => this.settings.types[kind === "parent" ? "eltern" : kind] || {};
+    const styleFor = (kind) => this.settings.types[settingsTypeKey(kind)] || {};
     const themed = this.settings.themeColors !== false;
 
     const colorOf = (kind) => {
@@ -909,7 +941,7 @@ class ContactGraph extends Plugin {
     out.push(`<svg xmlns="http://www.w3.org/2000/svg" class="cg-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`);
     out.push(`<rect width="${W}" height="${H}" fill="var(--background-primary)"/>`);
 
-    /* Merkmalsgruppen als Blobs */
+    /* Attribute groups as blobs */
     const blobOut = [];
     if (mode !== "relation") {
       const groups = new Map();
@@ -946,7 +978,7 @@ class ContactGraph extends Plugin {
       if (blobOut.length) out.push(...blobOut);
     }
 
-    /* Sektorflächen — unsichtbar, werden beim Überfahren eingeblendet */
+    /* Sector surfaces — invisible, shown on hover */
     for (const sec of SECTORS) {
       const b = L.bounds[sec.id];
       if (!b || b[1] - b[0] < 0.01) continue;
@@ -967,15 +999,15 @@ class ContactGraph extends Plugin {
       let label;
       if (kind === "relation") {
         const v = (notes[e.from] && notes[e.from].fm.relation) || (notes[e.to] && notes[e.to].fm.relation);
-        label = this.verhaeltnisLabel(clean(v || ""), "") || "Verhältnis";
+        label = this.relationLabel(clean(v || ""), "") || "Relation";
       } else if (kind === "parent") {
-        label = this.relLabel("kinder", (notes[e.to] && notes[e.to].fm.gender) || "");
+        label = this.relLabel("children", (notes[e.to] && notes[e.to].fm.gender) || "");
       } else {
         const rt = this.relType(kind);
         const g2 = (notes[e.to] && notes[e.to].fm.gender) || "";
         label = rt ? this.relLabel(kind, g2) : (styleFor(kind).label || kind);
       }
-      /* leicht gebogene Kanten: parallele Linien liegen nie exakt übereinander */
+      /* Slightly curved edges: parallel lines never overlap exactly */
       const dx = x2 - x1, dy = y2 - y1;
       const len = Math.hypot(dx, dy) || 1;
       const sign = ((e.from.length + e.to.length) % 2 === 0) ? 1 : -1;
@@ -994,7 +1026,8 @@ class ContactGraph extends Plugin {
       const isMe = name === this.settings.selfNote;
       const info = found.get(name);
       if (!info) continue;
-      const role = this.roleFor(name, info, notes, center);
+      const role = this.roleFor(name, info, notes, center,
+        primaryKind ? primaryKind.get(name) : undefined);
 
       const chain = [];
       let cur = name;
@@ -1025,7 +1058,7 @@ class ContactGraph extends Plugin {
           const cid = "cgclip_" + name.replace(/[^A-Za-z0-9]/g, "_");
           defs.push(`<clipPath id="${cid}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/></clipPath>`);
           out.push(`<image x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${r * 2}" height="${r * 2}" `
-            + `preserveAspectRatio="xMidYMid slice" href="${uri}" xlink:href="${uri}" `
+            + `preserveAspectRatio="xMidYMid slice" href="${esc(uri)}" xlink:href="${esc(uri)}" `
             + `clip-path="url(#${cid})"/>`);
           out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="none" `
             + `stroke="${isCenter || isMe ? "var(--interactive-accent)" : "var(--background-modifier-border)"}" `
@@ -1038,7 +1071,7 @@ class ContactGraph extends Plugin {
       } else {
         if (isCenter) {
           out.push(`<text x="${x.toFixed(1)}" y="${(y - 34).toFixed(1)}" fill="var(--text-accent)" font-size="9.5" `
-            + `letter-spacing="1.2" font-weight="600" text-anchor="middle">ZENTRUM</text>`);
+            + `letter-spacing="1.2" font-weight="600" text-anchor="middle">CENTER</text>`);
         }
         const w = Math.max(96, Math.min(190, 12 + 7.2 * Math.max(name.length, role.length)));
         const h = role ? 46 : 34;

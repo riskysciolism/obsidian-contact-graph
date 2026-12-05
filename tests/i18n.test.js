@@ -49,7 +49,7 @@ test("Sprachwechsel wirkt auf die Anzeige im Plugin", () => {
   const { plugin } = loadPlugin();
   const bundled = plugin.constructor.__test.i18n;
   bundled.setLocale("en");
-  assert.equal(plugin.verhaeltnisLabel("neighbor", "w"), "Neighbour");
+  assert.equal(plugin.relationLabel("neighbor", "w"), "Neighbour");
   bundled.setLocale("de");
-  assert.equal(plugin.verhaeltnisLabel("neighbor", "w"), "Nachbarin");
+  assert.equal(plugin.relationLabel("neighbor", "w"), "Nachbarin");
 });

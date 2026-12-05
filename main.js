@@ -1,4 +1,4 @@
-/* contact-graph — generiert aus src/. Nicht direkt bearbeiten. */
+/* contact-graph — generated from src/. Do not edit directly. */
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __commonJS = (cb, mod) => function __require() {
   try {
@@ -122,18 +122,43 @@ var require_de = __commonJS({
         "settings.fields.desc": "z. B. geschlecht, verhaeltnis, kennengelernt, tags \u2014 nachname ist immer verf\xFCgbar.",
         "settings.familyOnly.name": "Nur Familienzweige weiter aufl\xF6sen",
         "settings.themeColors.name": "Themenfarben",
-        "settings.themeColors.desc": "Farben aus dem aktiven Obsidian-Theme statt fester Werte. Wirkt f\xFCr Kanten, Blobs, ",
+        "settings.themeColors.desc": "Farben aus dem aktiven Obsidian-Theme statt fester Werte. Wirkt f\xFCr Kanten, Blobs, Mitte und Platzhalter \u2014 hell und dunkel.",
         "settings.sections.add": "Abschnitt hinzuf\xFCgen",
         "settings.sections.addDesc": "Name des Abschnitts (entspricht der \xDCberschrift ## Name in der Notiz).",
-        "settings.kreisField.name": "Feld f\xFCr den Kreis",
-        "settings.kreisField.desc": "Frontmatter-Feld, das den Kreis angibt, z. B. kreis: Freunde.",
-        "settings.kreisFallback.name": "Kreis ableiten, wenn leer",
+        "settings.circleField.name": "Feld f\xFCr den Kreis",
+        "settings.circleField.desc": "Frontmatter-Feld, das den Kreis angibt, z. B. circle: Freunde.",
+        "settings.circleFallback.name": "Kreis ableiten, wenn leer",
         "settings.blobOpacity.name": "Blob-Deckkraft",
         "settings.blobOpacity.desc": "F\xFCllung der Gelee-H\xFCllen, 0,05 bis 0,40.",
         "settings.blobPad.name": "Blob-Rand",
         "settings.blobPad.desc": "Wie weit die H\xFClle \xFCber die Knoten hinausreicht, in Pixeln.",
         "settings.exportFolder.name": "Export-Ordner",
         "settings.exportFolder.desc": "Wohin die PNG-Datei geschrieben wird.",
+        "settings.depth.direct": "nur direkt",
+        "settings.depth.toDegree": "bis {n}. Grad",
+        "settings.sections.heading": "Abschnitte der Kontaktkarte",
+        "settings.sections.hint": "Der Knopf \u201E\uFF0B Abschnitt\u201C auf der Karte legt fehlende Abschnitte in der Notiz an.",
+        "settings.sections.filterPlaceholder": "Filter, z. B. Besprechung",
+        "settings.sections.namePlaceholder": "z. B. Besprechungen",
+        "settings.sectionType.text": "Text",
+        "settings.sectionType.journal": "Verlauf (Liste)",
+        "settings.sectionType.address": "Adresse (Karte)",
+        "settings.sectionType.graph": "Graph (konfigurierbar)",
+        "settings.circles.heading": "Kreise (Filter)",
+        "settings.circles.desc": "Kreise sind die Chips \xFCber dem Diagramm: Familie, Arbeit, Freunde. Sie filtern den ganzen Graph; ohne Auswahl wird alles gezeigt.",
+        "settings.circleFallback.desc": "Ohne Wert: Familie f\xFCr Familienverbindungen, Arbeit f\xFCr ",
+        "settings.attributes.heading": "Merkmale",
+        "settings.attributes.desc": "Frontmatter-Felder, nach denen gruppiert und gefiltert werden kann. Kommagetrennt.",
+        "settings.presets.heading": "Presets",
+        "settings.presets.empty": "Noch keine Presets gespeichert.",
+        "settings.presets.summary": "{center} \xB7 Tiefe {depth} \xB7 {mode}",
+        "settings.colors.heading": "Farben",
+        "settings.graph.heading": "Graph",
+        "settings.familyOnly.desc": "An: Freunde und Kollegen sind Endpunkte, deren Netzwerk nicht weiter durchsucht wird. Aus: ihre Umgebung wird mit einbezogen.",
+        "settings.relTypes.heading": "Beziehungstypen",
+        "settings.relTypes.themeHint": "Eigene Farben sind ausgeblendet, solange Themenfarben aktiv sind.",
+        "settings.relTypes.hint": "Farbe, Beschriftung und Linienstil pro Feld.",
+        "settings.relTypes.labelPlaceholder": "Beschriftung",
         "ui.add": "hinzuf\xFCgen",
         "ui.remove": "entfernen",
         "ui.delete": "l\xF6schen",
@@ -158,6 +183,7 @@ var require_de = __commonJS({
         "ui.graphAddRelation": "Beziehung erg\xE4nzen",
         "ui.commandComplete": "Beziehungen vervollst\xE4ndigen",
         "ui.commandOpen": "Beziehungsgraph \xF6ffnen",
+        "ui.ribbonTitle": "Beziehungsgraph",
         "ui.pickImage": "Bild w\xE4hlen",
         "ui.journalDelete": "Eintrag l\xF6schen",
         "ui.journalDeleteConfirm": "Eintrag l\xF6schen?",
@@ -177,7 +203,7 @@ var require_de = __commonJS({
         "ui.bulkTitle": "Verh\xE4ltnis f\xFCr mehrere Kontakte setzen",
         "ui.bulkTitleShort": "Verh\xE4ltnis f\xFCr mehrere Kontakte",
         "ui.fieldRelation": "Verh\xE4ltnis zu mir",
-        "ui.kreisFallbackDesc": "Verh\xE4ltnis zur Ich-Person, sonst Sonstige.",
+        "ui.circleFallbackDesc": "Verh\xE4ltnis zur Ich-Person, sonst Sonstige.",
         "ui.linkedNote": "Verkn\xFCpfte Notiz",
         "ui.complete": "Vervollst\xE4ndigen",
         "ui.bigger": "gr\xF6\xDFer",
@@ -244,6 +270,24 @@ var require_de = __commonJS({
         "ui.keepUnchanged": "\u2014 nicht \xE4ndern \u2014",
         "ui.apply": "\xDCbernehmen",
         "ui.bulkDone": "{count} Kontakte aktualisiert.",
+        "ui.completionSummary": "{additions} Erg\xE4nzungen in {notes} Notizen",
+        "ui.completionWarnings": " \xB7 {count} Hinweise ohne \xC4nderung",
+        "ui.completionOnlyAdds": ". Es wird nur hinzugef\xFCgt, nichts entfernt.",
+        "ui.completionDone": "Fertig: {added} Eintr\xE4ge in {changed} Notizen erg\xE4nzt.",
+        "ui.entriesAdded": "{count} Eintr\xE4ge erg\xE4nzt.",
+        "ui.groupConflicts": "Widerspr\xFCchliche Beziehungen",
+        "ui.conflictHint": "mit {other}: in den Gruppen {groups}",
+        "ui.syncConflict": "{count} Konflikte in den Beziehungen gefunden.",
+        "ui.saved": "Gespeichert: {name}",
+        "ui.menuEditRelation": "Beziehung bearbeiten",
+        "ui.menuDeleteRelation": "Beziehung l\xF6schen",
+        "ui.menuNewRelation": "Neue Beziehung",
+        "ui.menuEditContact": "Kontakt bearbeiten",
+        "ui.menuCreateContact": "Kontakt anlegen",
+        "ui.menuReloadGraph": "Graph neu laden",
+        "ui.relationDeleted": "Beziehung gel\xF6scht",
+        "ui.relationChanged": "Beziehung ge\xE4ndert",
+        "ui.relationAdded": "Beziehung hinzugef\xFCgt",
         "ui.createNewContact": "Neue Kontakte anlegen",
         "ui.createNewHint": "Aus: nur verkn\xFCpfen \u2014 die Notiz entsteht sp\xE4ter.",
         "ui.createNewOn": "An: fehlende Kontakte werden als Notiz angelegt.",
@@ -399,18 +443,43 @@ var require_en = __commonJS({
         "settings.fields.desc": "e.g. geschlecht, verhaeltnis, kennengelernt, tags \u2014 nachname is always available.",
         "settings.familyOnly.name": "Resolve family branches only",
         "settings.themeColors.name": "Theme colours",
-        "settings.themeColors.desc": "Colours from the active Obsidian theme instead of fixed values. Applies to edges, blobs, ",
+        "settings.themeColors.desc": "Colours from the active Obsidian theme instead of fixed values. Applies to edges, blobs, center and placeholders \u2014 light and dark.",
         "settings.sections.add": "Add section",
         "settings.sections.addDesc": "Section name (matches the heading ## Name in the note).",
-        "settings.kreisField.name": "Field for the circle",
-        "settings.kreisField.desc": "Frontmatter field holding the circle, e.g. kreis: friends.",
-        "settings.kreisFallback.name": "Derive circle when empty",
+        "settings.circleField.name": "Field for the circle",
+        "settings.circleField.desc": "Frontmatter field holding the circle, e.g. circle: friends.",
+        "settings.circleFallback.name": "Derive circle when empty",
         "settings.blobOpacity.name": "Blob opacity",
         "settings.blobOpacity.desc": "Fill of the jelly hulls, 0.05 to 0.40.",
         "settings.blobPad.name": "Blob padding",
         "settings.blobPad.desc": "How far the hull extends beyond the nodes, in pixels.",
         "settings.exportFolder.name": "Export folder",
         "settings.exportFolder.desc": "Where the PNG file is written.",
+        "settings.depth.direct": "direct only",
+        "settings.depth.toDegree": "up to degree {n}",
+        "settings.sections.heading": "Contact card sections",
+        "settings.sections.hint": "The \u201C\uFF0B Section\u201D button on the card creates missing sections in the note.",
+        "settings.sections.filterPlaceholder": "Filter, e.g. meeting",
+        "settings.sections.namePlaceholder": "e.g. meetings",
+        "settings.sectionType.text": "Text",
+        "settings.sectionType.journal": "Journal (list)",
+        "settings.sectionType.address": "Address (map)",
+        "settings.sectionType.graph": "Graph (configurable)",
+        "settings.circles.heading": "Circles (filter)",
+        "settings.circles.desc": "Circles are the chips above the diagram: family, work, friends. They filter the whole graph; with no selection everything is shown.",
+        "settings.circleFallback.desc": "Without a value: family for family links, work for ",
+        "settings.attributes.heading": "Attributes",
+        "settings.attributes.desc": "Frontmatter fields you can group and filter by. Comma-separated.",
+        "settings.presets.heading": "Presets",
+        "settings.presets.empty": "No presets saved yet.",
+        "settings.presets.summary": "{center} \xB7 Depth {depth} \xB7 {mode}",
+        "settings.colors.heading": "Colors",
+        "settings.graph.heading": "Graph",
+        "settings.familyOnly.desc": "On: friends and colleagues are terminals, their network is not searched beyond. Off: their surroundings are included.",
+        "settings.relTypes.heading": "Relation types",
+        "settings.relTypes.themeHint": "Custom colors are hidden while theme colors are active.",
+        "settings.relTypes.hint": "Color, label and line style per field.",
+        "settings.relTypes.labelPlaceholder": "Label",
         "ui.add": "add",
         "ui.remove": "remove",
         "ui.delete": "delete",
@@ -435,6 +504,7 @@ var require_en = __commonJS({
         "ui.graphAddRelation": "Add relation",
         "ui.commandComplete": "Complete relations",
         "ui.commandOpen": "Open relation graph",
+        "ui.ribbonTitle": "Relation graph",
         "ui.pickImage": "Choose image",
         "ui.journalDelete": "Delete entry",
         "ui.journalDeleteConfirm": "Delete entry?",
@@ -454,7 +524,7 @@ var require_en = __commonJS({
         "ui.bulkTitle": "Set relations for several contacts",
         "ui.bulkTitleShort": "Relations for several contacts",
         "ui.fieldRelation": "Relation to me",
-        "ui.kreisFallbackDesc": "Relation to me, otherwise other.",
+        "ui.circleFallbackDesc": "Relation to me, otherwise other.",
         "ui.linkedNote": "Linked note",
         "ui.complete": "Complete",
         "ui.bigger": "larger",
@@ -521,6 +591,24 @@ var require_en = __commonJS({
         "ui.keepUnchanged": "\u2014 keep unchanged \u2014",
         "ui.apply": "Apply",
         "ui.bulkDone": "{count} contacts updated.",
+        "ui.completionSummary": "{additions} additions in {notes} notes",
+        "ui.completionWarnings": " \xB7 {count} warnings without changes",
+        "ui.completionOnlyAdds": ". Only additions are made, nothing is removed.",
+        "ui.completionDone": "Done: {added} entries added to {changed} notes.",
+        "ui.entriesAdded": "{count} entries added.",
+        "ui.groupConflicts": "Conflicting relations",
+        "ui.conflictHint": "with {other}: in groups {groups}",
+        "ui.syncConflict": "{count} relation conflicts found.",
+        "ui.saved": "Saved: {name}",
+        "ui.menuEditRelation": "Edit relation",
+        "ui.menuDeleteRelation": "Delete relation",
+        "ui.menuNewRelation": "New relation",
+        "ui.menuEditContact": "Edit contact",
+        "ui.menuCreateContact": "Create contact",
+        "ui.menuReloadGraph": "Reload graph",
+        "ui.relationDeleted": "Relation deleted",
+        "ui.relationChanged": "Relation updated",
+        "ui.relationAdded": "Relation added",
         "ui.createNewContact": "Create new contacts",
         "ui.createNewHint": "Off: link only \u2014 the note is created later.",
         "ui.createNewOn": "On: missing contacts are created as notes.",
@@ -645,7 +733,7 @@ var require_constants = __commonJS({
     var VIEW_TYPE = "contact-graph-view";
     var DEFAULT_SETTINGS = {
       selfNote: "",
-      // wird in den Einstellungen gesetzt
+      // set in the settings tab
       folder: "20_Areas/24_Contacts",
       maxDepth: 3,
       defaultDepth: 2,
@@ -664,19 +752,18 @@ var require_constants = __commonJS({
         { id: "interests", heading: "cg-interests", type: "text" },
         { id: "family", heading: "cg-family", type: "text" },
         { id: "journal", heading: "cg-journal", type: "journal" },
-        { id: "gifts", heading: "cg-gifts", type: "gifts" },
-        { id: "gifts", heading: "Gifts", type: "gifts" }
+        { id: "gifts", heading: "cg-gifts", type: "gifts" }
       ],
       relTypes: null,
-      // null = Standardkatalog unten
-      kreisField: "circle",
-      kreisFallback: true,
-      exportFolder: "30_Resources/34_Assets/Beziehungen",
+      // null = use the default catalogue below
+      circleField: "circle",
+      circleFallback: true,
+      exportFolder: "30_Resources/34_Assets/Relations",
       types: {
         partner: { label: "Partner", color: "#b5563f", dashed: false, enabled: true },
-        eltern: { label: "Elternteil/Kind", color: "#4a7fb5", dashed: false, enabled: true },
-        geschwister: { label: "Geschwister", color: "#7a8b4a", dashed: true, enabled: true },
-        verhaeltnis: { label: "Verh\xE4ltnis", color: "#8b7fb5", dashed: false, enabled: true }
+        parent: { label: "Parent / Child", color: "#4a7fb5", dashed: false, enabled: true },
+        sibling: { label: "Sibling", color: "#7a8b4a", dashed: true, enabled: true },
+        relation: { label: "Relation", color: "#8b7fb5", dashed: false, enabled: true }
       }
     };
     var ROLE = {
@@ -758,10 +845,9 @@ var require_constants = __commonJS({
     };
     var THEME_KIND = {
       partner: "var(--color-red)",
-      eltern: "var(--color-blue)",
       parent: "var(--color-blue)",
-      geschwister: "var(--color-green)",
-      verhaeltnis: "var(--color-purple)"
+      siblings: "var(--color-green)",
+      relation: "var(--color-purple)"
     };
     var rel = (field, key, group, inverse, aliases) => {
       const entry = { field, key, group, inverse: inverse || field };
@@ -830,20 +916,38 @@ var require_constants = __commonJS({
       rel("acquaintances", "acquaintance", "acquaintances", "acquaintances"),
       rel("other", "other", "other", "other")
     ];
-    var kreisDefaultValues = () => ["Familie", "Arbeit", "Freunde", "Nachbarn", "Verein"];
-    var FIELD_LABEL = {
-      partner: "Partner",
-      eltern: "Eltern",
-      kinder: "Kinder",
-      geschwister: "Geschwister",
-      grosseltern: "Gro\xDFeltern"
+    var circleDefaultValues = () => ["Familie", "Arbeit", "Freunde", "Nachbarn", "Verein"];
+    var SETTINGS_TYPE_KEY = {
+      partner: "partner",
+      parents: "parent",
+      children: "parent",
+      parent: "parent",
+      step_parents: "parent",
+      step_children: "parent",
+      siblings: "sibling",
+      step_siblings: "sibling",
+      relation: "relation",
+      // Legacy German keys that may still exist in user data
+      eltern: "parent",
+      kinder: "parent",
+      geschwister: "sibling",
+      verhaeltnis: "relation"
     };
-    var REL_FIELDS_UI = [
-      ["partner", "Partner"],
-      ["eltern", "Eltern"],
-      ["kinder", "Kinder"],
-      ["geschwister", "Geschwister"]
-    ];
+    function settingsTypeKey(kind) {
+      return SETTINGS_TYPE_KEY[kind] || kind;
+    }
+    function migrateTypes(types) {
+      const out = {};
+      for (const [key, value] of Object.entries(types || {})) {
+        const newKey = settingsTypeKey(key);
+        if (!out[newKey]) {
+          out[newKey] = Object.assign({}, value);
+        } else {
+          out[newKey] = Object.assign({}, value, out[newKey]);
+        }
+      }
+      return out;
+    }
     var LEGACY_FIELDS = {};
     function normalizeFm(fm) {
       return Object.assign({}, fm || {});
@@ -938,9 +1042,9 @@ var require_constants = __commonJS({
       THEME_GROUP_COLOR,
       THEME_KIND,
       DEFAULT_REL_TYPES,
-      kreisDefaultValues,
-      FIELD_LABEL,
-      REL_FIELDS_UI,
+      circleDefaultValues,
+      settingsTypeKey,
+      migrateTypes,
       normalizeGroup,
       relTypeByValue,
       LEGACY_FIELDS,
@@ -964,6 +1068,11 @@ var require_util = __commonJS({
       const arr = Array.isArray(v) ? v : [v];
       return arr.map(clean).filter(Boolean);
     };
+    function sanitizeFileName(name) {
+      let s = String(name || "").replace(/[\\/:*?"<>|]/g, "-").trim();
+      if (s === "." || s === "..") s = "-";
+      return s;
+    }
     function attachGraphHover(svgEl) {
       const clear = () => {
         svgEl.classList.remove("cg-hovering");
@@ -1005,7 +1114,7 @@ var require_util = __commonJS({
             t.setAttribute("y", ((y1 + y2) / 2 - 5).toFixed(1));
             t.setAttribute("text-anchor", "middle");
             let label = e.getAttribute("data-label") || "";
-            if (e.getAttribute("data-kind") === "parent") label = path[step] === a ? "Kind" : "Elternteil";
+            if (e.getAttribute("data-kind") === "parent") label = path[step] === a ? "Child" : "Parent";
             t.textContent = label;
             svgEl.appendChild(t);
           });
@@ -1024,8 +1133,8 @@ var require_util = __commonJS({
       const bar = host.createDiv({ cls: "cg-zoom" });
       const out = bar.createEl("button", { text: "\u2212", cls: "cg-zoom-btn", attr: { title: "kleiner" } });
       const label = bar.createEl("span", { cls: "cg-zoom-label" });
-      const inp = bar.createEl("button", { text: "\uFF0B", cls: "cg-zoom-btn", attr: { title: "gr\xF6\xDFer" } });
-      const reset = bar.createEl("button", { text: "\u27F2", cls: "cg-zoom-btn", attr: { title: "Standardgr\xF6\xDFe und Mitte" } });
+      const inp = bar.createEl("button", { text: "\uFF0B", cls: "cg-zoom-btn", attr: { title: "Zoom in" } });
+      const reset = bar.createEl("button", { text: "\u27F2", cls: "cg-zoom-btn", attr: { title: "Reset size and center" } });
       const centerView = () => {
         const maxX = container.scrollWidth - container.clientWidth;
         const maxY = container.scrollHeight - container.clientHeight;
@@ -1150,8 +1259,8 @@ var require_util = __commonJS({
       return d + " Z";
     }
     var esc2 = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    module2.exports = { iconButton: iconButton2, setButtonIcon, textIconButton, clean, asList, esc: esc2, hull, blobPath, attachGraphHover, attachZoom };
-    function iconButton2(parent, icon, title, onClick, cls) {
+    module2.exports = { iconButton, setButtonIcon, textIconButton, clean, asList, sanitizeFileName, esc: esc2, hull, blobPath, attachGraphHover, attachZoom };
+    function iconButton(parent, icon, title, onClick, cls) {
       const btn = parent.createEl("button", {
         cls: `cg-icon-btn ${cls || ""}`.trim(),
         attr: { title: title || "", "aria-label": title || "", type: "button" }
@@ -1196,15 +1305,15 @@ var require_util = __commonJS({
 var require_markdown = __commonJS({
   "src/markdown.js"(exports2, module2) {
     function ghostFrontmatter2(name, source, field, sourceFm, today) {
-      const back = field === "kinder" ? "eltern" : field === "eltern" ? "kinder" : field || null;
+      const back = field === "children" ? "parents" : field === "parents" ? "children" : field || null;
       const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
-      const vorname = parts[0] || "";
-      const nachname = parts.length > 1 ? parts[parts.length - 1] : "";
-      const weitere = parts.length > 2 ? parts.slice(1, -1).join(" ") : "";
+      const firstName = parts[0] || "";
+      const lastName = parts.length > 1 ? parts[parts.length - 1] : "";
+      const middleNames = parts.length > 2 ? parts.slice(1, -1).join(" ") : "";
       const lines = ["---", `created: ${today}`, `updated: ${today}`];
-      if (vorname) lines.push(`first_name: ${vorname}`);
-      if (nachname) lines.push(`last_name: ${nachname}`);
-      if (weitere) lines.push(`aliases: ${weitere}`);
+      if (firstName) lines.push(`first_name: ${firstName}`);
+      if (lastName) lines.push(`last_name: ${lastName}`);
+      if (middleNames) lines.push(`aliases: ${middleNames}`);
       if (source && back) lines.push(`${back}: "[[${source}]]"`);
       lines.push("gender:", "relation:", "met:", "image:", "---", "", `# ${name}`, "");
       return lines.join("\n");
@@ -1320,8 +1429,8 @@ var require_markdown = __commonJS({
       if (gift.done) lines.push(`Erledigt: ${gift.done}`);
       return lines.join("\n");
     }
-    module2.exports = { readFrontmatter: readFrontmatter2, ghostFrontmatter: ghostFrontmatter2, scanSections, parseJournal: parseJournal2, formatJournal: formatJournal2, parseGifts, formatGift };
-    function readFrontmatter2(text) {
+    module2.exports = { readFrontmatter, ghostFrontmatter: ghostFrontmatter2, scanSections, parseJournal: parseJournal2, formatJournal: formatJournal2, parseGifts, formatGift };
+    function readFrontmatter(text) {
       const out = {};
       const m = String(text || "").match(/^---\n([\s\S]*?)\n---/);
       if (!m) return out;
@@ -1352,9 +1461,9 @@ var require_markdown = __commonJS({
 // src/store.js
 var require_store = __commonJS({
   "src/store.js"(exports2, module2) {
-    var { clean } = require_util();
+    var { clean, sanitizeFileName } = require_util();
     var { LEGACY_FIELDS, DEFAULT_SECTIONS, sectionHeading, canonicalHeading } = require_constants();
-    var { scanSections } = require_markdown();
+    var { scanSections, readFrontmatter } = require_markdown();
     var ContactStore = class {
       constructor(app, getSettings, resolveType) {
         this.app = app;
@@ -1368,7 +1477,7 @@ var require_store = __commonJS({
         return this.settings.folder || "20_Areas/24_Contacts";
       }
       path(name) {
-        return `${this.folder}/${name}.md`;
+        return `${this.folder}/${sanitizeFileName(name)}.md`;
       }
       file(name) {
         return this.app.vault.getAbstractFileByPath(this.path(name));
@@ -1397,7 +1506,7 @@ var require_store = __commonJS({
         });
         return true;
       }
-      /* Beziehung in beide Richtungen eintragen */
+      /* Add a relation in both directions */
       async addRelation(source, field, target) {
         const type = this.resolveType(field);
         const inverse = type && type.inverse ? type.inverse : field;
@@ -1415,7 +1524,24 @@ var require_store = __commonJS({
         if (target === me) await this.applyAutoMeta(source, inverse);
         return ok1 || ok2;
       }
-      /* Verhältnis und Kreis nachziehen, wenn sie leer sind */
+      /* Remove a relation on both sides (missing target files are ignored) */
+      async removeRelation(source, field, target) {
+        const type = this.resolveType(field);
+        const inverse = type && type.inverse ? type.inverse : field;
+        const strip = async (a, f, b) => this.patchFrontmatter(a, (fm) => {
+          if (fm[f] === void 0) return;
+          const cur = fm[f];
+          const flat = Array.isArray(cur) ? cur.flat(Infinity) : cur === null || cur === "" ? [] : [cur];
+          const arr = flat.map((x) => String(x));
+          const next = arr.filter((x) => clean(x) !== b);
+          if (next.length) fm[f] = next;
+          else delete fm[f];
+        });
+        const ok1 = await strip(source, field, target);
+        const ok2 = await strip(target, inverse, source);
+        return ok1 || ok2;
+      }
+      /* Fill in relation and circle when empty */
       async applyAutoMeta(target, field) {
         if (!target || target === this.settings.selfNote) return false;
         const rt = this.resolveType(field);
@@ -1425,15 +1551,15 @@ var require_store = __commonJS({
           if (!fm.circle) fm.circle = rt.group;
         });
       }
-      /* Namen zerlegen: Vorname, weitere Namen, Nachname */
+      /* Split a full name: first name, middle names, last name */
       splitName(full) {
         const parts = String(full || "").trim().split(/\s+/).filter(Boolean);
-        if (parts.length === 0) return { vorname: "", weitere: "", nachname: "" };
-        if (parts.length === 1) return { vorname: parts[0], weitere: "", nachname: "" };
+        if (parts.length === 0) return { firstName: "", middleNames: "", lastName: "" };
+        if (parts.length === 1) return { firstName: parts[0], middleNames: "", lastName: "" };
         return {
-          vorname: parts[0],
-          weitere: parts.slice(1, -1).join(" "),
-          nachname: parts[parts.length - 1]
+          firstName: parts[0],
+          middleNames: parts.slice(1, -1).join(" "),
+          lastName: parts[parts.length - 1]
         };
       }
       async createContact(name, opts) {
@@ -1443,10 +1569,10 @@ var require_store = __commonJS({
         const hasSuffix = /\([^)]*\)\s*$/.test(cleanName);
         const clashes = hasSuffix ? [] : this.findByName(cleanName).filter((n) => n !== cleanName);
         if (clashes.length && !allowSame) return false;
-        const { vorname, weitere, nachname } = this.splitName(cleanName);
+        const { firstName, middleNames, lastName } = this.splitName(cleanName);
         const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-        const fm = { type: "contact", created: today, updated: today, first_name: vorname, last_name: nachname };
-        if (weitere) fm.aliases = weitere;
+        const fm = { type: "contact", created: today, updated: today, first_name: firstName, last_name: lastName };
+        if (middleNames) fm.aliases = middleNames;
         const body = "---\n" + Object.entries(fm).map(([k, v]) => `${k}: ${v}`).join("\n") + "\n---\n\n```contact-card\n```\n";
         await this.app.vault.create(this.path(cleanName), body);
         return true;
@@ -1454,7 +1580,8 @@ var require_store = __commonJS({
       async setImage(name, file) {
         const ext = (String(file.name || "").split(".").pop() || "png").toLowerCase();
         const dir = `${this.folder}/Anh\xE4nge`;
-        const target = `${dir}/${name}.${ext}`;
+        const safeName = sanitizeFileName(name);
+        const target = `${dir}/${safeName}.${ext}`;
         const buf = await file.arrayBuffer();
         const adapter = this.app.vault.adapter;
         if (adapter && typeof adapter.exists === "function" && !await adapter.exists(dir)) {
@@ -1465,13 +1592,13 @@ var require_store = __commonJS({
         if (existing) await this.app.vault.modifyBinary(existing, buf);
         else await this.app.vault.createBinary(target, buf);
         return this.patchFrontmatter(name, (fm) => {
-          fm.image = `[[${name}.${ext}]]`;
+          fm.image = `[[${safeName}.${ext}]]`;
           if (!fm.image_position) fm.image_position = "50% 50%";
           if (fm.image_scale === void 0) fm.image_scale = 1;
           delete fm.image_embedded;
         });
       }
-      /* Alte oder doppelte Abschnittsüberschriften auf die technische Form bringen */
+      /* Normalize old or duplicate section headings to the technical form */
       async migrateSections(name) {
         const file = this.file(name);
         if (!file) return false;
@@ -1545,7 +1672,7 @@ var require_store = __commonJS({
           return {};
         }
       }
-      /* Kontakte mit gleichem Vor- und Nachnamen */
+      /* Contacts with the same first and last name */
       findByName(fullName) {
         const norm = (v) => String(v || "").trim().toLowerCase();
         const target = String(fullName || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
@@ -1563,7 +1690,7 @@ var require_store = __commonJS({
         }
         return hits.sort();
       }
-      /* ---------- Abschnitte ---------- */
+      /* ---------- Sections ---------- */
       async readSection(name, title) {
         await this.migrateSections(name);
         title = canonicalHeading(title);
@@ -1607,7 +1734,7 @@ ${body ? "\n" + body + "\n" : ""}`;
         });
         return true;
       }
-      /* ---------- Vervollständigung anwenden ---------- */
+      /* ---------- Apply completion ---------- */
       async applyCompletion(plan) {
         const byNote = /* @__PURE__ */ new Map();
         for (const item of plan) {
@@ -1636,7 +1763,7 @@ ${body ? "\n" + body + "\n" : ""}`;
                   fm[item.field] = item.value;
                   added++;
                 }
-              } else if (item.kind === "kreis") {
+              } else if (item.kind === "circle") {
                 if (!fm.circle) {
                   fm.circle = item.value;
                   added++;
@@ -1669,7 +1796,7 @@ ${body ? "\n" + body + "\n" : ""}`;
 // src/graph.js
 var require_graph = __commonJS({
   "src/graph.js"(exports2, module2) {
-    var { SECTORS, SECTOR_PRIO, DEFAULT_REL_TYPES, relTypeByValue, normalizeGroup } = require_constants();
+    var { SECTORS, SECTOR_PRIO, DEFAULT_REL_TYPES, relTypeByValue, normalizeGroup, settingsTypeKey } = require_constants();
     var { asList } = require_util();
     function sectorOfField(field, relType) {
       const rt = relType ? relType(field) : null;
@@ -1701,6 +1828,7 @@ var require_graph = __commonJS({
         if (!directKinds.has(other)) directKinds.set(other, []);
         directKinds.get(other).push(e.kind);
       }
+      const primaryKind = /* @__PURE__ */ new Map();
       for (const n of names) {
         if (n === center) continue;
         const info = found.get(n) || {};
@@ -1709,10 +1837,15 @@ var require_graph = __commonJS({
         let sec;
         if (path.length <= 1 && kinds.length) {
           sec = "acquaintances";
+          let bestKind = null;
           for (const k of kinds) {
             const s = kindSector(k, n);
-            if (SECTOR_PRIO[s] < SECTOR_PRIO[sec]) sec = s;
+            if (SECTOR_PRIO[s] < SECTOR_PRIO[sec]) {
+              sec = s;
+              bestKind = k;
+            }
           }
+          primaryKind.set(n, bestKind || kinds[kinds.length - 1]);
         } else {
           sec = kindSector(path[0], n);
         }
@@ -1757,7 +1890,7 @@ var require_graph = __commonJS({
         if (e.kind === "parent") {
           famAdj.get(a2).push([b2, 1]);
           famAdj.get(b2).push([a2, -1]);
-        } else if (["partner", "partner_ex", "geschwister", "stiefgeschwister"].includes(e.kind)) {
+        } else if (["partner", "partner_ex", "siblings", "step_siblings"].includes(e.kind)) {
           famAdj.get(a2).push([b2, 0]);
           famAdj.get(b2).push([a2, 0]);
         }
@@ -1862,7 +1995,7 @@ var require_graph = __commonJS({
       }
       let maxR = 0;
       for (const p of pos.values()) maxR = Math.max(maxR, Math.hypot(p[0] - cx, p[1] - cy));
-      return { pos, cx, cy, bounds, sectorOf, counts, maxR };
+      return { pos, cx, cy, bounds, sectorOf, primaryKind, counts, maxR };
     }
     var GraphBuilder = class {
       constructor(app, getSettings) {
@@ -1963,7 +2096,7 @@ var require_graph = __commonJS({
           let key, from = a, to = b, type = kind;
           if (kind === "parents" || kind === "children") {
             const parent = kind === "parents" ? b : a;
-            const child = kind === "children" ? a : b;
+            const child = kind === "children" ? b : a;
             from = parent;
             to = child;
             type = "parent";
@@ -1974,7 +2107,7 @@ var require_graph = __commonJS({
             from = s[0];
             to = s[1];
           }
-          const t = enabled[kind] || enabled[type];
+          const t = enabled[settingsTypeKey(type)];
           if (t && t.enabled === false) return;
           if (!edges.has(key)) edges.set(key, { from, to, kind: type });
         };
@@ -2027,21 +2160,24 @@ var require_graph = __commonJS({
           want[name][field].add(value);
           return true;
         };
+        const relTypes = this.settings.relTypes || DEFAULT_REL_TYPES;
         for (let pass = 0; pass < 6; pass++) {
           let changed = false;
           for (const name of Object.keys(raw)) {
+            for (const rt of relTypes) {
+              const inv = rt.inverse || rt.field;
+              for (const t of [...want[name][rt.field]]) {
+                if (addTo(t, inv, name)) changed = true;
+              }
+            }
             for (const p of [...want[name].parents]) {
-              if (addTo(p, "children", name)) changed = true;
               for (const g of want[p] ? want[p].parents : []) if (addTo(name, "grandparents", g)) changed = true;
             }
             for (const c of [...want[name].children]) {
-              if (addTo(c, "parents", name)) changed = true;
               for (const g of want[name].parents) if (addTo(c, "grandparents", g)) changed = true;
             }
-            for (const p of [...want[name].partner]) if (addTo(p, "partner", name)) changed = true;
             for (const sib of [...want[name].siblings]) {
               if (!know(sib)) continue;
-              if (addTo(sib, "siblings", name)) changed = true;
               for (const p of want[name].parents) if (addTo(sib, "parents", p)) changed = true;
               for (const p of want[sib].parents) if (addTo(name, "parents", p)) changed = true;
             }
@@ -2056,21 +2192,70 @@ var require_graph = __commonJS({
           }
         }
         for (const item of this.auxIssues(notes)) plan.push(item);
+        for (const item of this.conflictIssues(notes)) plan.push(item);
         return plan;
       }
-      /* Kreis: neues Feld circle, altes kreis wird mitgelesen */
-      kreisOf(name, notes) {
+      /* Pairs linked through two or more relation groups (e.g. partner + colleague) */
+      conflictIssues(notes) {
+        const pairGroups = /* @__PURE__ */ new Map();
+        const keyOf = (a, b) => [a, b].sort().join("\0");
+        for (const name of Object.keys(notes)) {
+          if (notes[name].ghost) continue;
+          const fm = notes[name].fm || {};
+          for (const rt of this.settings.relTypes || DEFAULT_REL_TYPES) {
+            for (const t of asList(fm[rt.field])) {
+              if (!t || t === name) continue;
+              const key = keyOf(name, t);
+              if (!pairGroups.has(key)) pairGroups.set(key, { a: [name, t].sort()[0], b: [name, t].sort()[1], groups: /* @__PURE__ */ new Set() });
+              pairGroups.get(key).groups.add(rt.group);
+            }
+          }
+        }
+        const out = [];
+        for (const rec of pairGroups.values()) {
+          if (rec.groups.size > 1) {
+            out.push({ kind: "conflict", name: rec.a, other: rec.b, groups: [...rec.groups].sort(), action: "warn" });
+          }
+        }
+        return out;
+      }
+      /* Additions needed so that `name` and its contacts are mutually linked */
+      syncPlan(name) {
+        const notes = this.contacts();
+        const relTypes = this.settings.relTypes || DEFAULT_REL_TYPES;
+        const know = (n) => notes[n] && !notes[n].ghost;
+        const raw = {};
+        const load = (n) => {
+          if (raw[n] !== void 0 || !know(n)) return;
+          raw[n] = {};
+          for (const rt of relTypes) raw[n][rt.field] = new Set(asList((notes[n].fm || {})[rt.field]));
+        };
+        load(name);
+        const plan = [];
+        for (const rt of relTypes) {
+          const inv = rt.inverse || rt.field;
+          for (const t of asList((notes[name].fm || {})[rt.field])) {
+            load(t);
+            if (!know(t) || raw[t][inv].has(name)) continue;
+            raw[t][inv].add(name);
+            plan.push({ kind: "relation", name: t, field: inv, add: [name] });
+          }
+        }
+        return plan;
+      }
+      /* Circle/group for a contact. */
+      circleOf(name, notes) {
         const fm = notes[name] && notes[name].fm || {};
-        const field = this.settings.kreisField || "circle";
+        const field = this.settings.circleField || "circle";
         const raw = fm[field];
         if (raw !== void 0 && raw !== null && raw !== "") {
           const list = asList(raw).map(normalizeGroup).filter(Boolean);
           if (list.length) return list;
         }
-        if (this.settings.kreisFallback === false) return [];
+        if (this.settings.circleFallback === false) return [];
         const auto = this.autoMeta ? this.autoMeta(name) : null;
         if (auto && auto.group) return [auto.group];
-        if (["partner", "eltern", "kinder", "geschwister"].some((f) => asList(fm[f]).length)) return ["family"];
+        if (["partner", "parents", "children", "siblings"].some((f) => asList(fm[f]).length)) return ["family"];
         return ["none"];
       }
       autoMeta(name) {
@@ -2128,9 +2313,9 @@ var require_graph = __commonJS({
               out.push({ kind: "image", name, field: "image", value: target, action: "missing" });
             }
           }
-          const derived = this.kreisOf(name, notes).filter((k) => k !== "none");
+          const derived = this.circleOf(name, notes).filter((k) => k !== "none");
           if (!fm.circle && derived.length) {
-            out.push({ kind: "kreis", name, field: "circle", value: derived[0], action: "set" });
+            out.push({ kind: "circle", name, field: "circle", value: derived[0], action: "set" });
           }
           if (!fm.relation) {
             const meta = this.autoMeta(name);
@@ -2139,13 +2324,13 @@ var require_graph = __commonJS({
             }
           }
           const parts = name.trim().split(/\s+/);
-          const nachname = parts.length > 1 ? parts[parts.length - 1] : "";
-          const vorname = parts.length > 1 ? parts.slice(0, -1).join(" ") : parts[0];
-          if (!fm.first_name && vorname) out.push({ kind: "name", name, field: "first_name", value: vorname, action: "set" });
-          if (!fm.last_name && nachname) out.push({ kind: "name", name, field: "last_name", value: nachname, action: "set" });
+          const lastName = parts.length > 1 ? parts[parts.length - 1] : "";
+          const firstName = parts.length > 1 ? parts.slice(0, -1).join(" ") : parts[0];
+          if (!fm.first_name && firstName) out.push({ kind: "name", name, field: "first_name", value: firstName, action: "set" });
+          if (!fm.last_name && lastName) out.push({ kind: "name", name, field: "last_name", value: lastName, action: "set" });
           const aliases = asList(fm.aliases);
-          if (!aliases.length && vorname && vorname !== name) {
-            out.push({ kind: "name", name, field: "aliases", value: vorname, action: "set" });
+          if (!aliases.length && firstName && firstName !== name) {
+            out.push({ kind: "name", name, field: "aliases", value: firstName, action: "set" });
           }
         }
         return out;
@@ -2158,10 +2343,10 @@ var require_graph = __commonJS({
 // src/modals.js
 var require_modals = __commonJS({
   "src/modals.js"(exports2, module2) {
-    var { t: tr2 } = require_i18n();
+    var { t: tr } = require_i18n();
     var { Notice, Modal, MarkdownRenderer } = require("obsidian");
-    var { DEFAULT_REL_TYPES, DEFAULT_SECTIONS, SECTORS, kreisDefaultValues, FIELD_LABEL, sectionHeading, sectionLabel, groupLabel } = require_constants();
-    var { clean, asList, iconButton: iconButton2, setButtonIcon, textIconButton } = require_util();
+    var { DEFAULT_REL_TYPES, DEFAULT_SECTIONS, SECTORS, circleDefaultValues, settingsTypeKey, sectionHeading, sectionLabel, groupLabel } = require_constants();
+    var { clean, asList, iconButton, setButtonIcon, textIconButton } = require_util();
     var { parseJournal: parseJournal2, formatJournal: formatJournal2, parseGifts, formatGift } = require_markdown();
     var ImageModal = class extends Modal {
       constructor(app, plugin, name, after) {
@@ -2176,9 +2361,9 @@ var require_modals = __commonJS({
       async onOpen() {
         const el = this.contentEl;
         el.addClass("cg-contact");
-        el.createEl("h3", { text: tr2("image.title") });
+        el.createEl("h3", { text: tr("image.title") });
         if (!this.name) {
-          el.createEl("div", { cls: "cg-chip-empty", text: tr2("ui.needName") });
+          el.createEl("div", { cls: "cg-chip-empty", text: tr("ui.needName") });
           return;
         }
         const fm = await this.readFm();
@@ -2188,7 +2373,7 @@ var require_modals = __commonJS({
         const editor = el.createDiv({ cls: "cg-image-editor" });
         const stage = editor.createDiv({ cls: "cg-crop-stage" });
         const crop = stage.createDiv({ cls: "cg-crop cg-crop-large" });
-        editor.createEl("div", { cls: "cg-crop-hint", text: tr2("image.positionHint") });
+        editor.createEl("div", { cls: "cg-crop-hint", text: tr("image.positionHint") });
         const paint = () => {
           const m2 = this.current ? String(this.current).match(/\[\[([^\]|]+)/) : null;
           const target = m2 ? this.app.metadataCache.getFirstLinkpathDest(m2[1].trim(), "") : null;
@@ -2276,7 +2461,7 @@ var require_modals = __commonJS({
           paint();
         };
         const zoomRow = el.createDiv({ cls: "cg-form-row" });
-        zoomRow.createEl("label", { text: tr2("image.zoom"), cls: "cg-form-label" });
+        zoomRow.createEl("label", { text: tr("image.zoom"), cls: "cg-form-label" });
         const zoom = zoomRow.createEl("input", { attr: { type: "range", min: "1", max: "3", step: "0.05" }, cls: "cg-zoom" });
         zoom.value = String(this.scale);
         zoom.oninput = () => {
@@ -2284,8 +2469,8 @@ var require_modals = __commonJS({
           paint();
         };
         const bar1 = el.createDiv({ cls: "cg-bar" });
-        const pick = bar1.createEl("button", { cls: "cg-btn", text: tr2("image.choose") });
-        const reset = bar1.createEl("button", { cls: "cg-btn", text: tr2("image.reset") });
+        const pick = bar1.createEl("button", { cls: "cg-btn", text: tr("image.choose") });
+        const reset = bar1.createEl("button", { cls: "cg-btn", text: tr("image.reset") });
         const fileInput = bar1.createEl("input", { attr: { type: "file", accept: "image/*" } });
         fileInput.addClass("cg-hidden-input");
         pick.onclick = () => fileInput.click();
@@ -2302,15 +2487,15 @@ var require_modals = __commonJS({
           paint();
         };
         const bar2 = el.createDiv({ cls: "cg-bar" });
-        const save = bar2.createEl("button", { cls: "cg-btn cg-btn-accent", text: tr2("ui.save") });
-        const cancel = bar2.createEl("button", { cls: "cg-btn", text: tr2("ui.cancel") });
+        const save = bar2.createEl("button", { cls: "cg-btn cg-btn-accent", text: tr("ui.save") });
+        const cancel = bar2.createEl("button", { cls: "cg-btn", text: tr("ui.cancel") });
         cancel.onclick = () => this.close();
         save.onclick = async () => {
           try {
             if (this.pending) {
               const ok = await this.plugin.store.setImage(this.name, this.pending.file);
               if (!ok) {
-                new Notice(tr2("image.failed"));
+                new Notice(tr("image.failed"));
                 return;
               }
             }
@@ -2318,17 +2503,17 @@ var require_modals = __commonJS({
               f.image_position = this.position;
               f.image_scale = Number(this.scale.toFixed(2));
             });
-            new Notice(tr2("image.saved"));
+            new Notice(tr("image.saved"));
             this.close();
             if (this.after) this.after();
             this.plugin.refreshAll();
           } catch (err) {
-            new Notice(`${tr2("image.failed")}: ${err && err.message ? err.message : err}`);
+            new Notice(`${tr("image.failed")}: ${err && err.message ? err.message : err}`);
           }
         };
       }
       async readFm() {
-        const file = this.plugin.app.vault.getAbstractFileByPath(`${this.plugin.settings.folder}/${this.name}.md`);
+        const file = this.plugin.app.vault.getAbstractFileByPath(this.plugin.store.path(this.name));
         if (!file) return {};
         const cache = this.plugin.app.metadataCache.getFileCache(file);
         return cache && cache.frontmatter || {};
@@ -2347,7 +2532,7 @@ var require_modals = __commonJS({
       async onOpen() {
         const el = this.contentEl;
         el.addClass("cg-contact");
-        el.createEl("h3", { text: this.gift ? tr2("gifts.edit") : tr2("gifts.new", { title: tr2("sections.gifts") }) });
+        el.createEl("h3", { text: this.gift ? tr("gifts.edit") : tr("gifts.new", { title: tr("sections.gifts") }) });
         const wrap = el.createDiv({ cls: "cg-form" });
         const textRow = (label, value, placeholder) => {
           const r = wrap.createDiv({ cls: "cg-form-row" });
@@ -2358,26 +2543,26 @@ var require_modals = __commonJS({
           return i;
         };
         const g = this.gift || { title: "", description: "", link: "", price: "", done: "" };
-        const titleI = textRow(tr2("field.giftTitle"), g.title, "LEGO Technic 42100");
-        const priceI = textRow(tr2("field.giftPrice"), g.price, "49,99 \u20AC");
-        const linkI = textRow(tr2("field.giftLink"), g.link, "https://\u2026");
+        const titleI = textRow(tr("field.giftTitle"), g.title, "LEGO Technic 42100");
+        const priceI = textRow(tr("field.giftPrice"), g.price, "49,99 \u20AC");
+        const linkI = textRow(tr("field.giftLink"), g.link, "https://\u2026");
         const descRow = wrap.createDiv({ cls: "cg-form-row cg-form-col" });
-        descRow.createEl("label", { text: tr2("field.giftDescription"), cls: "cg-form-label" });
+        descRow.createEl("label", { text: tr("field.giftDescription"), cls: "cg-form-label" });
         const descT = descRow.createEl("textarea", { cls: "cg-form-input" });
         descT.rows = 3;
         descT.value = g.description || "";
         const doneRow = wrap.createDiv({ cls: "cg-form-row" });
-        doneRow.createEl("label", { text: tr2("gifts.done"), cls: "cg-form-label" });
+        doneRow.createEl("label", { text: tr("gifts.done"), cls: "cg-form-label" });
         const doneCb = doneRow.createEl("input", { attr: { type: "checkbox" } });
         doneCb.checked = !!g.done;
         const bar = el.createDiv({ cls: "cg-bar" });
-        const save = bar.createEl("button", { cls: "cg-btn cg-btn-accent", text: tr2("ui.save") });
-        const cancel = bar.createEl("button", { cls: "cg-btn", text: tr2("ui.cancel") });
+        const save = bar.createEl("button", { cls: "cg-btn cg-btn-accent", text: tr("ui.save") });
+        const cancel = bar.createEl("button", { cls: "cg-btn", text: tr("ui.cancel") });
         cancel.onclick = () => this.close();
         save.onclick = async () => {
           const title = titleI.value.trim();
           if (!title) {
-            new Notice(tr2("gifts.needTitle"));
+            new Notice(tr("gifts.needTitle"));
             return;
           }
           const next = {
@@ -2391,7 +2576,7 @@ var require_modals = __commonJS({
           if (this.gift && this.index >= 0) current[this.index] = next;
           else current.push(next);
           await this.view.writeSection(this.name, sectionHeading(this.sec), current.map(formatGift).join("\n\n"));
-          new Notice(tr2("gifts.saved"));
+          new Notice(tr("gifts.saved"));
           this.close();
           if (this.after) this.after();
           this.view.refresh();
@@ -2413,7 +2598,7 @@ var require_modals = __commonJS({
         if (this.text) el.createEl("p", { text: this.text, cls: "cg-chip-empty" });
         const bar = el.createDiv({ cls: "cg-bar" });
         const ok = bar.createEl("button", { cls: "cg-btn cg-btn-danger", text: "Entfernen" });
-        const no = bar.createEl("button", { cls: "cg-btn", text: tr2("ui.cancel") });
+        const no = bar.createEl("button", { cls: "cg-btn", text: tr("ui.cancel") });
         ok.onclick = async () => {
           this.close();
           if (this.onOk) await this.onOk();
@@ -2435,7 +2620,7 @@ var require_modals = __commonJS({
         const el = this.contentEl;
         el.addClass("cg-contact");
         const e = this.entry;
-        el.createEl("h3", { text: e ? tr2("journal.edit") : tr2("journal.new", { title: tr2("sections.journal") }) });
+        el.createEl("h3", { text: e ? tr("journal.edit") : tr("journal.new", { title: tr("sections.journal") }) });
         const wrap = el.createDiv({ cls: "cg-form" });
         const row = (label, value, placeholder) => {
           const r = wrap.createDiv({ cls: "cg-form-row" });
@@ -2447,31 +2632,31 @@ var require_modals = __commonJS({
         };
         const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
         const filterTyp = String(this.sec.filter || "").split(",")[0].trim();
-        const dateI = row(tr2("field.date"), e ? e.date : today, "2026-11-17");
-        const typI = row(tr2("field.type"), e ? e.typ : filterTyp, "Besprechung, Telefonat, Treffen \u2026");
+        const dateI = row(tr("field.date"), e ? e.date : today, "2026-11-17");
+        const typI = row(tr("field.type"), e ? e.typ : filterTyp, "Besprechung, Telefonat, Treffen \u2026");
         const typList = el.createEl("datalist", { attr: { id: "cg-jl-typ" } });
-        const known = /* @__PURE__ */ new Set(["Besprechung", "Telefonat", "Treffen", tr2("field.email"), "Nachricht", "Notiz"]);
+        const known = /* @__PURE__ */ new Set(["Besprechung", "Telefonat", "Treffen", tr("field.email"), "Nachricht", "Notiz"]);
         for (const t of [...known].sort()) typList.createEl("option", { value: t });
         typI.setAttribute("list", "cg-jl-typ");
-        const titelI = row(tr2("field.title"), e ? e.titel : "", "Worum ging es?");
-        const betI = row(tr2("field.participants"), e ? e.meta.beteiligt || "" : "", "[[Name]], [[Name]]");
+        const titelI = row(tr("field.title"), e ? e.titel : "", "Worum ging es?");
+        const betI = row(tr("field.participants"), e ? e.meta.beteiligt || "" : "", "[[Name]], [[Name]]");
         betI.setAttribute("list", "cg-dl-contacts");
-        const notizI = row(tr2("ui.linkedNote"), e ? e.meta.notiz || "" : "", "[[Besprechung 2026-11-17]]");
-        const ortI = row(tr2("field.place"), e ? e.meta.ort || "" : "", "optional");
+        const notizI = row(tr("ui.linkedNote"), e ? e.meta.notiz || "" : "", "[[Besprechung 2026-11-17]]");
+        const ortI = row(tr("field.place"), e ? e.meta.ort || "" : "", "optional");
         const sumRow = wrap.createDiv({ cls: "cg-form-row cg-form-col" });
-        sumRow.createEl("label", { text: tr2("field.summary"), cls: "cg-form-label" });
+        sumRow.createEl("label", { text: tr("field.summary"), cls: "cg-form-label" });
         const sumT = sumRow.createEl("textarea", { cls: "cg-form-input" });
         sumT.rows = 2;
         sumT.value = e ? e.meta.zusammenfassung || "" : "";
         const bodyRow = wrap.createDiv({ cls: "cg-form-row cg-form-col" });
-        bodyRow.createEl("label", { text: tr2("field.notes"), cls: "cg-form-label" });
+        bodyRow.createEl("label", { text: tr("field.notes"), cls: "cg-form-label" });
         const bodyT = bodyRow.createEl("textarea", { cls: "cg-form-input" });
         bodyT.rows = 5;
         bodyT.value = e ? e.body || "" : "";
         const link = (v) => String(v || "").split(",").map((s) => s.trim()).filter(Boolean).map((s) => s.startsWith("[[") ? s : `[[${s}]]`).join(", ");
         const bar = el.createDiv({ cls: "cg-bar" });
-        const save = bar.createEl("button", { cls: "cg-btn cg-btn-accent", text: tr2("ui.save") });
-        const cancel = bar.createEl("button", { cls: "cg-btn", text: tr2("ui.cancel") });
+        const save = bar.createEl("button", { cls: "cg-btn cg-btn-accent", text: tr("ui.save") });
+        const cancel = bar.createEl("button", { cls: "cg-btn", text: tr("ui.cancel") });
         cancel.onclick = () => this.close();
         save.onclick = async () => {
           const next = {
@@ -2514,8 +2699,8 @@ var require_modals = __commonJS({
         input.style.width = "100%";
         input.focus();
         const row = contentEl.createDiv({ cls: "cg-bar" });
-        const ok = row.createEl("button", { text: tr2("ui.save"), cls: "cg-btn on" });
-        const cancel = row.createEl("button", { text: tr2("ui.cancel"), cls: "cg-btn" });
+        const ok = row.createEl("button", { text: tr("ui.save"), cls: "cg-btn on" });
+        const cancel = row.createEl("button", { text: tr("ui.cancel"), cls: "cg-btn" });
         const submit = () => {
           const name = input.value.trim();
           this.close();
@@ -2540,13 +2725,14 @@ var require_modals = __commonJS({
       }
       onOpen() {
         const { contentEl } = this;
-        contentEl.createEl("h3", { text: tr2("ui.commandCompleteContacts") });
+        contentEl.createEl("h3", { text: tr("ui.commandCompleteContacts") });
         const sections = [
-          { kind: "relation", title: "Beziehungen" },
-          { kind: "kreis", title: "Kreise" },
+          { kind: "relation", title: tr("field.relation") },
+          { kind: "circle", title: tr("field.circle") },
           { kind: "image", title: "Profilbilder" },
-          { kind: "name", title: tr2("ui.groupNames") },
-          { kind: "duplicate_name", title: tr2("ui.groupDuplicates") }
+          { kind: "name", title: tr("ui.groupNames") },
+          { kind: "duplicate_name", title: tr("ui.groupDuplicates") },
+          { kind: "conflict", title: tr("ui.groupConflicts") }
         ];
         const byNote = /* @__PURE__ */ new Map();
         let appliable = 0, warnings = 0;
@@ -2558,7 +2744,7 @@ var require_modals = __commonJS({
         }
         contentEl.createEl("p", {
           cls: "setting-item-description",
-          text: `${appliable} Erg\xE4nzungen in ${byNote.size} Notizen` + (warnings ? ` \xB7 ${warnings} Hinweise ohne \xC4nderung` : "") + ". Es wird nur hinzugef\xFCgt, nichts entfernt."
+          text: tr("ui.completionSummary", { additions: appliable, notes: byNote.size }) + (warnings ? tr("ui.completionWarnings", { count: warnings }) : "") + tr("ui.completionOnlyAdds")
         });
         this.boxes = [];
         const list = contentEl.createDiv({ cls: "cg-plan" });
@@ -2568,7 +2754,7 @@ var require_modals = __commonJS({
           list.createEl("h4", { text: title, cls: "cg-plan-head" });
           for (const [name, items] of entries) {
             const row = list.createDiv({ cls: "cg-plan-row" });
-            const fixable = items.filter((i) => i.action !== "missing");
+            const fixable = items.filter((i) => i.action !== "missing" && i.action !== "warn");
             let cb = null;
             if (fixable.length) {
               cb = row.createEl("input", { type: "checkbox" });
@@ -2582,11 +2768,16 @@ var require_modals = __commonJS({
             text.createEl("strong", { text: name });
             for (const item of items) {
               if (item.kind === "relation") {
-                text.createEl("div", { cls: "cg-plan-item", text: `${FIELD_LABEL[item.field] || item.field} + ${item.add.join(", ")}` });
+                text.createEl("div", { cls: "cg-plan-item", text: `${this.plugin.relPlural(item.field)} + ${item.add.join(", ")}` });
               } else if (item.kind === "image") {
                 text.createEl("div", {
                   cls: item.action === "missing" ? "cg-plan-item cg-warn-text" : "cg-plan-item",
                   text: item.action === "missing" ? `Bild fehlt: ${item.value}` : `Bild setzen: ${item.value}`
+                });
+              } else if (item.kind === "conflict") {
+                text.createEl("div", {
+                  cls: "cg-plan-item cg-warn-text",
+                  text: tr("ui.conflictHint", { other: item.other, groups: (item.groups || []).map(groupLabel).join(", ") })
                 });
               } else {
                 text.createEl("div", { cls: "cg-plan-item", text: `${item.field} = ${item.value}` });
@@ -2602,17 +2793,17 @@ var require_modals = __commonJS({
             b.checked = anyOff;
           });
         };
-        const ok = bar.createEl("button", { text: "\xDCbernehmen", cls: "cg-btn on" });
+        const ok = bar.createEl("button", { text: tr("ui.apply"), cls: "cg-btn on" });
         ok.onclick = async () => {
           const chosen = new Set(this.boxes.filter((b) => b.checked).map((b) => b.dataset.name));
           const plan = this.plan.filter((p) => chosen.has(p.name));
           ok.setText("\u2026");
           const res = await this.plugin.applyCompletion(plan);
           this.close();
-          new Notice(`Fertig: ${res.added} Eintr\xE4ge in ${res.changed} Notizen erg\xE4nzt.`);
+          new Notice(tr("ui.completionDone", { added: res.added, changed: res.changed }));
           this.plugin.refreshAll();
         };
-        const cancel = bar.createEl("button", { text: tr2("ui.cancel"), cls: "cg-btn" });
+        const cancel = bar.createEl("button", { text: tr("ui.cancel"), cls: "cg-btn" });
         cancel.onclick = () => this.close();
       }
       onClose() {
@@ -2638,7 +2829,7 @@ var require_modals = __commonJS({
         this.render();
       }
       filePath(name) {
-        return `${this.plugin.settings.folder}/${name}.md`;
+        return this.plugin.store.path(name);
       }
       async load() {
         const file = this.plugin.app.vault.getAbstractFileByPath(this.filePath(this.name));
@@ -2690,10 +2881,10 @@ var require_modals = __commonJS({
         const wrap = parent.createDiv({ cls: "cg-rel" });
         const head = wrap.createDiv({ cls: "cg-rel-head" });
         head.createEl("div", { text: label, cls: "cg-form-label" });
-        const add = iconButton2(head, "plus", tr2("ui.addRelation"), null, "cg-icon-sm");
+        const add = iconButton(head, "plus", tr("ui.addRelation"), null, "cg-icon-sm");
         add.onclick = () => {
           if (this.opts.isNew) {
-            new Notice(tr2("ui.saveFirst"));
+            new Notice(tr("ui.saveFirst"));
             return;
           }
           new RelationPickerModal(this.app, this.plugin, this.name, field, async () => {
@@ -2708,7 +2899,7 @@ var require_modals = __commonJS({
           if (!list.length) box.createEl("span", { text: "\u2014", cls: "cg-chip-empty" });
           for (const n of list) {
             const chip = box.createEl("span", { cls: "cg-chip", text: n });
-            const x = iconButton2(chip, "x", tr2("ui.remove"), null, "cg-chip-x");
+            const x = iconButton(chip, "x", tr("ui.remove"), null, "cg-chip-x");
             x.onclick = () => {
               this.relations[field] = list.filter((v) => v !== n);
               if (!this.removed[field]) this.removed[field] = /* @__PURE__ */ new Set();
@@ -2722,47 +2913,48 @@ var require_modals = __commonJS({
       render() {
         const el = this.contentEl;
         el.empty();
-        el.createEl("h3", { text: this.opts.isNew ? tr2("ui.newContact") : tr2("ui.contactTitle", { name: this.name }) });
+        el.createEl("h3", { text: this.opts.isNew ? tr("ui.newContact") : tr("ui.contactTitle", { name: this.name }) });
         const contacts = Object.keys(this.plugin.contacts()).sort();
         const dl = el.createEl("datalist", { attr: { id: "cg-dl-contacts" } });
         for (const n of contacts) dl.createEl("option", { value: n });
         const files = this.plugin.app.vault.getFiles().filter((f) => f.path.startsWith(`${this.plugin.settings.folder}/Anh\xE4nge/`));
         const dlf = el.createEl("datalist", { attr: { id: "cg-dl-files" } });
         for (const f of files) dlf.createEl("option", { value: f.name });
-        const verh = /* @__PURE__ */ new Set();
-        const kreise = /* @__PURE__ */ new Set();
+        const relations = /* @__PURE__ */ new Set();
+        const circles = /* @__PURE__ */ new Set();
         const allNotes = this.plugin.contacts();
         for (const n of Object.keys(allNotes)) {
           const f2 = allNotes[n].fm || {};
-          if (f2.relation) verh.add(clean(f2.relation));
-          if (f2.circle) kreise.add(clean(f2.circle));
+          if (f2.relation) relations.add(clean(f2.relation));
+          if (f2.circle) circles.add(clean(f2.circle));
         }
-        const dlv = el.createEl("datalist", { attr: { id: "cg-dl-verh" } });
-        for (const v of [...verh].sort()) dlv.createEl("option", { value: v });
-        const dlk = el.createEl("datalist", { attr: { id: "cg-dl-kreis" } });
-        for (const v of [...kreisDefaultValues(), ...kreise].sort()) dlk.createEl("option", { value: v });
+        const dlv = el.createEl("datalist", { attr: { id: "cg-dl-relation" } });
+        for (const v of [...relations].sort()) dlv.createEl("option", { value: v });
+        const dlk = el.createEl("datalist", { attr: { id: "cg-dl-circle" } });
+        for (const v of [...circleDefaultValues(), ...circles].sort()) dlk.createEl("option", { value: v });
         const scroll = el.createDiv({ cls: "cg-form" });
         if (this.opts.isNew) {
           const row = scroll.createDiv({ cls: "cg-form-row" });
           row.createEl("label", { text: "Name (Dateiname)", cls: "cg-form-label" });
           const input = row.createEl("input", { type: "text", cls: "cg-form-input" });
-          input.placeholder = "Vorname Nachname";
+          input.placeholder = "First name Last name";
+          input.value = this.name;
           input.oninput = () => {
             this.name = input.value.trim();
           };
         }
-        scroll.createEl("h4", { text: tr2("ui.person"), cls: "cg-form-head" });
-        this.textRow(scroll, tr2("field.firstName"), "first_name");
-        this.textRow(scroll, tr2("field.lastName"), "last_name");
-        this.textRow(scroll, tr2("field.middleNames"), "aliases");
+        scroll.createEl("h4", { text: tr("ui.person"), cls: "cg-form-head" });
+        this.textRow(scroll, tr("field.firstName"), "first_name");
+        this.textRow(scroll, tr("field.lastName"), "last_name");
+        this.textRow(scroll, tr("field.middleNames"), "aliases");
         const imgRow = scroll.createDiv({ cls: "cg-form-row" });
-        imgRow.createEl("label", { text: tr2("field.image"), cls: "cg-form-label" });
+        imgRow.createEl("label", { text: tr("field.image"), cls: "cg-form-label" });
         const imgBox = imgRow.createDiv({ cls: "cg-form-input cg-img-row" });
         imgBox.createEl("span", {
           cls: "cg-chip-empty",
-          text: this.fm.image ? String(this.fm.image).replace(/[\[\]]/g, "").split("|")[0] : tr2("ui.noImage")
+          text: this.fm.image ? String(this.fm.image).replace(/[\[\]]/g, "").split("|")[0] : tr("ui.noImage")
         });
-        const imgBtn = imgBox.createEl("button", { cls: "cg-btn", text: tr2("image.open") });
+        const imgBtn = imgBox.createEl("button", { cls: "cg-btn", text: tr("image.open") });
         imgBtn.onclick = () => new ImageModal(
           this.app,
           this.plugin,
@@ -2772,53 +2964,53 @@ var require_modals = __commonJS({
             this.render();
           }
         ).open();
-        this.dateRow(scroll, tr2("field.birthday"), "birthday");
-        this.selectRow(scroll, tr2("field.gender"), "gender", [["", "\u2014"], ["m", tr2("gender.male")], ["w", tr2("gender.female")]]);
-        this.textRow(scroll, tr2("field.image"), "image", "Datei in Anh\xE4nge/", "cg-dl-files");
-        scroll.createEl("h4", { text: tr2("ui.contactSection"), cls: "cg-form-head" });
-        this.textRow(scroll, tr2("field.email"), "email");
-        this.textRow(scroll, tr2("field.phone"), "phone");
-        this.textRow(scroll, tr2("field.website"), "website");
-        this.textRow(scroll, tr2("field.place"), "location");
-        this.textRow(scroll, tr2("field.company"), "company");
-        this.textRow(scroll, tr2("field.position"), "position");
-        scroll.createEl("h4", { text: tr2("ui.grouping"), cls: "cg-form-head" });
-        this.textRow(scroll, tr2("field.circle"), "circle", "Familie, Arbeit, Freunde \u2026", "cg-dl-kreis");
-        const verhOpts = [["", "\u2014"]].concat((this.plugin.settings.relTypes || DEFAULT_REL_TYPES).filter((rt) => rt.field !== "kinder" && rt.field !== "eltern" && rt.field !== "geschwister").map((rt) => [rt.n, rt.n]));
-        const curVerh = clean(this.fm.relation || "");
-        if (curVerh && !verhOpts.some(([v]) => v === curVerh)) verhOpts.push([curVerh, `${curVerh} (alt)`]);
-        this.selectRow(scroll, tr2("ui.fieldRelation"), "relation", verhOpts);
-        this.dateRow(scroll, tr2("field.met"), "met");
-        this.dateRow(scroll, tr2("field.lastContact"), "last_contact");
-        scroll.createEl("h4", { text: tr2("card.relations"), cls: "cg-form-head" });
+        this.dateRow(scroll, tr("field.birthday"), "birthday");
+        this.selectRow(scroll, tr("field.gender"), "gender", [["", "\u2014"], ["m", tr("gender.male")], ["w", tr("gender.female")]]);
+        this.textRow(scroll, tr("field.image"), "image", "File in Anh\xE4nge/", "cg-dl-files");
+        scroll.createEl("h4", { text: tr("ui.contactSection"), cls: "cg-form-head" });
+        this.textRow(scroll, tr("field.email"), "email");
+        this.textRow(scroll, tr("field.phone"), "phone");
+        this.textRow(scroll, tr("field.website"), "website");
+        this.textRow(scroll, tr("field.place"), "location");
+        this.textRow(scroll, tr("field.company"), "company");
+        this.textRow(scroll, tr("field.position"), "position");
+        scroll.createEl("h4", { text: tr("ui.grouping"), cls: "cg-form-head" });
+        this.textRow(scroll, tr("field.circle"), "circle", "Family, Work, Friends \u2026", "cg-dl-circle");
+        const relationOpts = [["", "\u2014"]].concat((this.plugin.settings.relTypes || DEFAULT_REL_TYPES).filter((rt) => rt.field !== "children" && rt.field !== "parents" && rt.field !== "siblings").map((rt) => [rt.n, rt.n]));
+        const currentRelation = clean(this.fm.relation || "");
+        if (currentRelation && !relationOpts.some(([v]) => v === currentRelation)) relationOpts.push([currentRelation, `${currentRelation} (old)`]);
+        this.selectRow(scroll, tr("ui.fieldRelation"), "relation", relationOpts);
+        this.dateRow(scroll, tr("field.met"), "met");
+        this.dateRow(scroll, tr("field.lastContact"), "last_contact");
+        scroll.createEl("h4", { text: tr("card.relations"), cls: "cg-form-head" });
         const typesAll = this.plugin.settings.relTypes || DEFAULT_REL_TYPES;
         const filled = typesAll.filter((rt) => (this.relations[rt.field] || []).length);
         if (!filled.length) {
-          scroll.createEl("div", { cls: "cg-chip-empty", text: "Noch keine Beziehungen." });
+          scroll.createEl("div", { cls: "cg-chip-empty", text: tr("card.none") });
         }
         for (const rt of filled) {
           this.relationBlock(scroll, rt.field, this.plugin.relPlural(rt.field));
         }
         const addRelRow = scroll.createDiv({ cls: "cg-bar" });
-        const addRelBtn = textIconButton(addRelRow, "plus", tr2("ui.addRelation"), null);
+        const addRelBtn = textIconButton(addRelRow, "plus", tr("ui.addRelation"), null);
         addRelBtn.onclick = () => {
           new RelationPickerModal(this.app, this.plugin, this.name, null, async () => {
             await this.reloadRelations();
           }).open();
         };
-        scroll.createEl("h4", { text: tr2("sections.journal"), cls: "cg-form-head" });
+        scroll.createEl("h4", { text: tr("sections.journal"), cls: "cg-form-head" });
         const journal = scroll.createDiv({ cls: "cg-journal-box" });
         const entries = this.journalEntries();
-        if (!entries.length) journal.createEl("div", { text: tr2("ui.noEntries"), cls: "cg-chip-empty" });
+        if (!entries.length) journal.createEl("div", { text: tr("ui.noEntries"), cls: "cg-chip-empty" });
         for (const e of entries) journal.createEl("div", { text: `\u2022 ${e}`, cls: "cg-journal-line" });
         const jrow = scroll.createDiv({ cls: "cg-form-row" });
         jrow.createEl("label", { text: "Neuer Eintrag", cls: "cg-form-label" });
         const jinput = jrow.createEl("input", { type: "text", cls: "cg-form-input" });
         jinput.placeholder = "z. B. Kaffee trinken gegangen";
-        const jbtn = jrow.createEl("button", { text: tr2("ui.add"), cls: "cg-btn" });
+        const jbtn = jrow.createEl("button", { text: tr("ui.add"), cls: "cg-btn" });
         jbtn.onclick = async () => {
           if (!this.name) {
-            new Notice(tr2("ui.saveFirst"));
+            new Notice(tr("ui.saveFirst"));
             return;
           }
           if (await this.plugin.addJournalEntry(this.name, jinput.value)) {
@@ -2828,11 +3020,11 @@ var require_modals = __commonJS({
           }
         };
         const bar = el.createDiv({ cls: "cg-bar" });
-        const ok = bar.createEl("button", { text: tr2("ui.save"), cls: "cg-btn on" });
+        const ok = bar.createEl("button", { text: tr("ui.save"), cls: "cg-btn on" });
         ok.onclick = () => this.save();
-        const comp = bar.createEl("button", { text: tr2("ui.complete"), cls: "cg-btn" });
+        const comp = bar.createEl("button", { text: tr("ui.complete"), cls: "cg-btn" });
         comp.onclick = () => this.complete();
-        const cancel = bar.createEl("button", { text: tr2("ui.cancel"), cls: "cg-btn" });
+        const cancel = bar.createEl("button", { text: tr("ui.cancel"), cls: "cg-btn" });
         cancel.onclick = () => this.close();
       }
       async reloadRelations() {
@@ -2844,23 +3036,23 @@ var require_modals = __commonJS({
       }
       async complete() {
         if (!this.name) {
-          new Notice(tr2("ui.saveFirst"));
+          new Notice(tr("ui.saveFirst"));
           return;
         }
         const plan = this.plugin.planCompletion().filter((p) => p.name === this.name && p.action !== "missing");
         if (!plan.length) {
-          new Notice(tr2("ui.nothingToAdd"));
+          new Notice(tr("ui.nothingToAdd"));
           return;
         }
         const res = await this.plugin.applyCompletion(plan);
-        new Notice(`${res.added} Eintr\xE4ge erg\xE4nzt.`);
+        new Notice(tr("ui.entriesAdded", { count: res.added }));
         await this.load();
         this.render();
         this.plugin.refreshAll();
       }
       async save() {
         if (!this.name) {
-          new Notice(tr2("ui.needName"));
+          new Notice(tr("ui.needName"));
           return;
         }
         const path = this.filePath(this.name);
@@ -2910,11 +3102,11 @@ var require_modals = __commonJS({
             set(k, this.values[k]);
           }
           set("gender", this.values.gender || "");
-          if (!this.values.vorname && !this.values.nachname) {
+          if (!this.values.first_name && !this.values.last_name) {
             const parts = this.plugin.splitName(this.name);
-            if (parts.vorname) fm.first_name = parts.vorname;
-            if (parts.nachname) fm.last_name = parts.nachname;
-            if (parts.weitere) fm.aliases = parts.weitere;
+            if (parts.firstName) fm.first_name = parts.firstName;
+            if (parts.lastName) fm.last_name = parts.lastName;
+            if (parts.middleNames) fm.aliases = parts.middleNames;
           }
           if (!fm.type) fm.type = "contact";
           if (!fm.created) fm.created = today;
@@ -2932,7 +3124,10 @@ var require_modals = __commonJS({
             else delete fm[field];
           }
         });
-        new Notice(`Gespeichert: ${this.name}`);
+        await this.plugin.syncRelations(this.name);
+        const conflicts = this.plugin.conflictsFor(this.name);
+        if (conflicts.length) new Notice(tr("ui.syncConflict", { count: conflicts.length }));
+        new Notice(tr("ui.saved", { name: this.name }));
         this.close();
         this.plugin.refreshAll();
       }
@@ -2952,14 +3147,14 @@ var require_modals = __commonJS({
       onOpen() {
         const el = this.contentEl;
         el.addClass("cg-contact");
-        el.createEl("h3", { text: tr2("ui.nameConflictTitle") });
-        el.createEl("div", { cls: "cg-callout", text: tr2("ui.nameConflictHint", { name: this.fullName }) });
+        el.createEl("h3", { text: tr("ui.nameConflictTitle") });
+        el.createEl("div", { cls: "cg-callout", text: tr("ui.nameConflictHint", { name: this.fullName }) });
         const list = el.createDiv({ cls: "cg-plan" });
         for (const n of this.existing) list.createEl("div", { cls: "cg-plan-row cg-plan-item", text: n });
         const row = el.createDiv({ cls: "cg-form-row" });
-        row.createEl("label", { cls: "cg-form-label", text: tr2("ui.nameSuffix") });
+        row.createEl("label", { cls: "cg-form-label", text: tr("ui.nameSuffix") });
         const input = row.createEl("input", { type: "text", cls: "cg-form-input" });
-        input.placeholder = tr2("ui.nameSuffixHint");
+        input.placeholder = tr("ui.nameSuffixHint");
         input.value = this.suggest;
         const preview = el.createDiv({ cls: "cg-plan-item" });
         const paint = () => {
@@ -2969,8 +3164,8 @@ var require_modals = __commonJS({
         input.oninput = paint;
         paint();
         const bar = el.createDiv({ cls: "cg-bar" });
-        const ok = bar.createEl("button", { cls: "cg-btn cg-btn-accent", text: tr2("ui.createSeparate") });
-        const cancel = bar.createEl("button", { cls: "cg-btn", text: tr2("ui.cancel") });
+        const ok = bar.createEl("button", { cls: "cg-btn cg-btn-accent", text: tr("ui.createSeparate") });
+        const cancel = bar.createEl("button", { cls: "cg-btn", text: tr("ui.cancel") });
         cancel.onclick = () => this.close();
         ok.onclick = async () => {
           const suffix = (input.value || "").trim();
@@ -2996,17 +3191,17 @@ var require_modals = __commonJS({
       onOpen() {
         const el = this.contentEl;
         el.addClass("cg-contact");
-        el.createEl("h3", { text: tr2("ui.bulkTitleShort") });
+        el.createEl("h3", { text: tr("ui.bulkTitleShort") });
         const notes = this.plugin.contacts();
         this.rows = Object.keys(notes).sort().map((name) => ({
           name,
-          verhaeltnis: clean((notes[name].fm || {}).relation || ""),
-          kreis: clean((notes[name].fm || {}).circle || "")
+          relation: clean((notes[name].fm || {}).relation || ""),
+          circle: clean((notes[name].fm || {}).circle || "")
         }));
         const bar = el.createDiv({ cls: "cg-bar" });
         const search = bar.createEl("input", { type: "text", cls: "cg-form-input" });
-        search.placeholder = tr2("ui.filter");
-        const allBtn = bar.createEl("button", { text: tr2("ui.selectAll"), cls: "cg-btn" });
+        search.placeholder = tr("ui.filter");
+        const allBtn = bar.createEl("button", { text: tr("ui.selectAll"), cls: "cg-btn" });
         const list = el.createDiv({ cls: "cg-plan" });
         const paint = (filter) => {
           list.empty();
@@ -3022,12 +3217,12 @@ var require_modals = __commonJS({
             };
             const txt = line.createDiv({ cls: "cg-plan-text" });
             txt.createEl("strong", { text: row.name });
-            if (row.verhaeltnis || row.kreis) {
-              const rel = row.verhaeltnis ? this.labelOf(row.verhaeltnis) : "";
-              const cir = row.kreis ? this.circleLabel(row.kreis) : "";
+            if (row.relation || row.circle) {
+              const rel = row.relation ? this.labelOf(row.relation) : "";
+              const cir = row.circle ? this.circleLabel(row.circle) : "";
               txt.createEl("div", {
                 cls: "cg-plan-item",
-                text: [rel && `${tr2("field.relation")}: ${rel}`, cir && `${tr2("field.circle")}: ${cir}`].filter(Boolean).join(" \xB7 ")
+                text: [rel && `${tr("field.relation")}: ${rel}`, cir && `${tr("field.circle")}: ${cir}`].filter(Boolean).join(" \xB7 ")
               });
             }
           }
@@ -3049,7 +3244,7 @@ var require_modals = __commonJS({
           const r = form.createDiv({ cls: "cg-form-row" });
           r.createEl("label", { text: label, cls: "cg-form-label" });
           const sel = r.createEl("select", { cls: "cg-form-input dropdown" });
-          sel.createEl("option", { value: "", text: tr2("ui.keepUnchanged") });
+          sel.createEl("option", { value: "", text: tr("ui.keepUnchanged") });
           for (const opt of options) sel.createEl("option", { value: opt.value, text: opt.text });
           sel.onchange = () => {
             this.values[key] = sel.value;
@@ -3057,31 +3252,31 @@ var require_modals = __commonJS({
           return sel;
         };
         selectRow(
-          tr2("field.relation"),
+          tr("field.relation"),
           "relation",
           DEFAULT_REL_TYPES.map((rt) => ({ value: rt.key, text: this.labelOf(rt.key) }))
         );
         selectRow(
-          tr2("field.circle"),
+          tr("field.circle"),
           "circle",
           SECTORS.map((sec) => ({ value: sec.id, text: sec.label() }))
         );
         const foot = el.createDiv({ cls: "cg-bar" });
-        const ok = foot.createEl("button", { text: tr2("ui.apply"), cls: "cg-btn on" });
+        const ok = foot.createEl("button", { text: tr("ui.apply"), cls: "cg-btn on" });
         ok.onclick = async () => {
           const names = [...this.selected];
           if (!names.length) {
-            new Notice(tr2("ui.noContacts"));
+            new Notice(tr("ui.noContacts"));
             return;
           }
           if (!this.values.relation && !this.values.circle) {
-            new Notice(tr2("ui.needRelation"));
+            new Notice(tr("ui.needRelation"));
             return;
           }
           ok.setText("\u2026");
           let changed = 0;
           for (const name of names) {
-            const file = this.app.vault.getAbstractFileByPath(`${this.plugin.settings.folder}/${name}.md`);
+            const file = this.app.vault.getAbstractFileByPath(this.plugin.store.path(name));
             if (!file) continue;
             await this.app.fileManager.processFrontMatter(file, (fm) => {
               if (this.values.relation) fm.relation = this.values.relation;
@@ -3092,17 +3287,17 @@ var require_modals = __commonJS({
           }
           this.plugin.graph.invalidate();
           this.close();
-          new Notice(tr2("ui.bulkDone", { count: changed }));
+          new Notice(tr("ui.bulkDone", { count: changed }));
           this.plugin.refreshAll();
         };
-        const cancel = foot.createEl("button", { text: tr2("ui.cancel"), cls: "cg-btn" });
+        const cancel = foot.createEl("button", { text: tr("ui.cancel"), cls: "cg-btn" });
         cancel.onclick = () => this.close();
       }
-      /* Anzeigename eines Beziehungsschlüssels */
+      /* Display name of a relation key */
       labelOf(value) {
         const rt = DEFAULT_REL_TYPES.find((r) => r.key === value) || DEFAULT_REL_TYPES.find((r) => r.field === value) || DEFAULT_REL_TYPES.find((r) => [r.n, r.m, r.w].some((f) => f && f.toLowerCase() === String(value).toLowerCase())) || DEFAULT_REL_TYPES.find((r) => (r.aliases || []).some((a) => String(a).toLowerCase() === String(value).toLowerCase()));
         if (!rt) return String(value);
-        return tr2(`relations.${rt.key}.n`) || String(value);
+        return tr(`relations.${rt.key}.n`) || String(value);
       }
       circleLabel(value) {
         const sec = SECTORS.find((s) => s.id === value) || SECTORS.find((s) => s.label().toLowerCase() === String(value).toLowerCase());
@@ -3122,7 +3317,7 @@ var require_modals = __commonJS({
         this.after = after;
         this.editing = false;
       }
-      /* Anzeigename aus der Abschnitts-Kennung, sonst die Überschrift */
+      /* Display name from section id, otherwise the heading */
       label() {
         const known = DEFAULT_SECTIONS.find((d) => d.heading === this.heading || d.id === this.heading);
         if (known) return sectionLabel(known);
@@ -3134,12 +3329,12 @@ var require_modals = __commonJS({
         const head = el.createDiv({ cls: "cg-sec-head" });
         head.createEl("h3", { text: this.label() });
         const tools = head.createDiv({ cls: "cg-sec-tools" });
-        const previewBtn = textIconButton(tools, "eye", tr2("ui.preview"), null, "cg-btn-small");
-        const maxBtn = iconButton2(tools, "maximize-2", tr2("ui.maximize"), null, "cg-icon-sm");
+        const previewBtn = textIconButton(tools, "eye", tr("ui.preview"), null, "cg-btn-small");
+        const maxBtn = iconButton(tools, "maximize-2", tr("ui.maximize"), null, "cg-icon-sm");
         const ta = el.createEl("textarea", { cls: "cg-section-edit" });
         ta.value = this.text;
         ta.spellcheck = false;
-        ta.placeholder = tr2("ui.sectionPlaceholder");
+        ta.placeholder = tr("ui.sectionPlaceholder");
         const preview = el.createDiv({ cls: "cg-sec-preview" });
         preview.hide ? preview.hide() : preview.style.display = "none";
         const togglePreview = async () => {
@@ -3160,19 +3355,19 @@ var require_modals = __commonJS({
         const toggleMax = () => {
           const on = this.modalEl.classList.toggle("cg-maximized");
           setButtonIcon(maxBtn, on ? "minimize-2" : "maximize-2");
-          maxBtn.setAttribute("title", on ? tr2("ui.restore") : tr2("ui.maximize"));
+          maxBtn.setAttribute("title", on ? tr("ui.restore") : tr("ui.maximize"));
         };
         maxBtn.onclick = toggleMax;
         const bar = el.createDiv({ cls: "cg-bar cg-sec-bar" });
-        const ok = bar.createEl("button", { cls: "cg-btn cg-btn-accent", text: tr2("ui.save") });
-        const cancel = bar.createEl("button", { cls: "cg-btn", text: tr2("ui.cancel") });
+        const ok = bar.createEl("button", { cls: "cg-btn cg-btn-accent", text: tr("ui.save") });
+        const cancel = bar.createEl("button", { cls: "cg-btn", text: tr("ui.cancel") });
         cancel.onclick = () => this.close();
         const save = async () => {
           if (this.editing) return;
           this.editing = true;
           ok.setText("\u2026");
           await this.plugin.writeSection(this.name, this.heading, ta.value);
-          new Notice(tr2("section.saved", { title: this.label() }));
+          new Notice(tr("section.saved", { title: this.label() }));
           this.close();
           if (this.after) this.after();
           this.plugin.refreshAll();
@@ -3207,7 +3402,7 @@ var require_modals = __commonJS({
       onOpen() {
         const el = this.contentEl;
         el.addClass("cg-contact");
-        el.createEl("h3", { text: tr2("graph.configTitle", { name: this.title }) });
+        el.createEl("h3", { text: tr("graph.configTitle", { name: this.title }) });
         const cfg = this.plugin.parseBlockConfig(this.text);
         this.cfg = {
           depth: cfg.depth || 2,
@@ -3231,7 +3426,7 @@ var require_modals = __commonJS({
         depthSel.onchange = () => {
           this.cfg.depth = parseInt(depthSel.value, 10);
         };
-        const modeRow = row(tr2("ui.coloring"));
+        const modeRow = row(tr("ui.coloring"));
         const modeSel = modeRow.createEl("select", { cls: "cg-form-input" });
         modeSel.createEl("option", { text: "Beziehungsart", value: "relation" });
         const fields = String(this.plugin.settings.attrFields || "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -3248,7 +3443,7 @@ var require_modals = __commonJS({
         photosCb.onchange = () => {
           this.cfg.photos = photosCb.checked;
         };
-        const heightRow = row(tr2("ui.heightPx"));
+        const heightRow = row(tr("ui.heightPx"));
         const heightInput = heightRow.createEl("input", { type: "text", cls: "cg-form-input" });
         heightInput.placeholder = "leer = automatisch";
         heightInput.value = this.cfg.height ? String(this.cfg.height) : "";
@@ -3285,7 +3480,7 @@ var require_modals = __commonJS({
         };
         paintValues();
         const bar = el.createDiv({ cls: "cg-bar" });
-        const ok = bar.createEl("button", { cls: "cg-btn on", text: tr2("ui.save") });
+        const ok = bar.createEl("button", { cls: "cg-btn on", text: tr("ui.save") });
         ok.onclick = async () => {
           const lines = [
             `depth: ${this.cfg.depth}`,
@@ -3296,11 +3491,11 @@ var require_modals = __commonJS({
           if (this.cfg.height) lines.push(`height: ${this.cfg.height}`);
           await this.plugin.writeSection(this.name, this.title, "```yaml\n" + lines.join("\n") + "\n```");
           this.close();
-          new Notice(tr2("ui.graphConfigSaved"));
+          new Notice(tr("ui.graphConfigSaved"));
           if (this.after) this.after();
           this.plugin.refreshAll();
         };
-        const cancel = bar.createEl("button", { cls: "cg-btn", text: tr2("ui.cancel") });
+        const cancel = bar.createEl("button", { cls: "cg-btn", text: tr("ui.cancel") });
         cancel.onclick = () => this.close();
       }
       onClose() {
@@ -3319,10 +3514,10 @@ var require_modals = __commonJS({
       onOpen() {
         const el = this.contentEl;
         el.addClass("cg-contact");
-        el.createEl("h3", { text: tr2("ui.addRelations", { source: this.source }) });
+        el.createEl("h3", { text: tr("ui.addRelations", { source: this.source }) });
         const types = this.plugin.settings.relTypes || DEFAULT_REL_TYPES;
         const typeRow = el.createDiv({ cls: "cg-form-row" });
-        typeRow.createEl("label", { text: tr2("field.type"), cls: "cg-form-label" });
+        typeRow.createEl("label", { text: tr("field.type"), cls: "cg-form-label" });
         const sel = typeRow.createEl("select", { cls: "cg-form-input" });
         for (const rt of types) {
           sel.createEl("option", { text: `${groupLabel(rt.group)} \xB7 ${this.plugin.relLabel(rt.field, "")}`, value: rt.field });
@@ -3333,26 +3528,26 @@ var require_modals = __commonJS({
           sel.addClass("cg-locked");
         }
         const searchRow = el.createDiv({ cls: "cg-form-row" });
-        searchRow.createEl("label", { text: "Person", cls: "cg-form-label" });
+        searchRow.createEl("label", { text: tr("relation.person"), cls: "cg-form-label" });
         const search = searchRow.createEl("input", { type: "text", cls: "cg-form-input" });
-        search.placeholder = "Namen suchen oder neuen Namen tippen \u2026";
+        search.placeholder = tr("relation.search");
         const list = el.createDiv({ cls: "cg-plan cg-pick-list" });
         const contacts = this.plugin.contacts();
         this.createNew = false;
         const modeRow = el.createDiv({ cls: "cg-form-row cg-switch-row" });
-        const modeLabel = modeRow.createEl("label", { cls: "cg-form-label", text: tr2("ui.createNewContact") });
+        const modeLabel = modeRow.createEl("label", { cls: "cg-form-label", text: tr("ui.createNewContact") });
         const modeBox = modeRow.createEl("input", { attr: { type: "checkbox" }, cls: "cg-switch" });
         modeBox.checked = false;
-        const modeHint = modeRow.createEl("div", { cls: "cg-plan-item", text: tr2("ui.createNewHint") });
+        const modeHint = modeRow.createEl("div", { cls: "cg-plan-item", text: tr("ui.createNewHint") });
         modeBox.onchange = () => {
           this.createNew = !!modeBox.checked;
-          modeHint.setText(this.createNew ? tr2("ui.createNewOn") : tr2("ui.createNewHint"));
+          modeHint.setText(this.createNew ? tr("ui.createNewOn") : tr("ui.createNewHint"));
           modeLabel.classList.toggle("cg-on", this.createNew);
           paint();
         };
         const bar = el.createDiv({ cls: "cg-bar" });
-        const applyBtn = bar.createEl("button", { cls: "cg-btn cg-btn-accent", text: "Hinzuf\xFCgen" });
-        const cancel = bar.createEl("button", { cls: "cg-btn", text: tr2("ui.cancel") });
+        const applyBtn = bar.createEl("button", { cls: "cg-btn cg-btn-accent", text: tr("relation.addButton") });
+        const cancel = bar.createEl("button", { cls: "cg-btn", text: tr("ui.cancel") });
         cancel.onclick = () => this.close();
         const applyAll = async () => {
           const field = sel.value;
@@ -3361,7 +3556,7 @@ var require_modals = __commonJS({
           const names = [...this.chosen];
           if (typed && !names.includes(typed)) names.push(typed);
           if (!names.length) {
-            new Notice(tr2("ui.nothingSelected"));
+            new Notice(tr("ui.nothingSelected"));
             return;
           }
           applyBtn.setText("\u2026");
@@ -3389,14 +3584,14 @@ var require_modals = __commonJS({
             if (ok) linked++;
           }
           const what = rt ? rt.pl || rt.n : field;
-          new Notice(tr2("ui.relationsAdded", { what, count: linked, created }));
+          new Notice(tr("ui.relationsAdded", { what, count: linked, created }));
           this.close();
           if (this.after) this.after();
           this.plugin.refreshAll();
         };
         applyBtn.onclick = applyAll;
         const updateBar = () => {
-          applyBtn.setText(this.chosen.size ? `Hinzuf\xFCgen (${this.chosen.size})` : "Hinzuf\xFCgen");
+          applyBtn.setText(this.chosen.size ? tr("relation.addCount", { count: this.chosen.size }) : tr("relation.addButton"));
         };
         const paint = () => {
           list.empty();
@@ -3409,7 +3604,7 @@ var require_modals = __commonJS({
             box.createEl("strong", { text: `\u201E${typed}" ist noch kein Kontakt` });
             box.createEl("div", {
               cls: "cg-plan-item",
-              text: this.createNew ? tr2("ui.willCreate") : tr2("ui.willLinkOnly")
+              text: this.createNew ? tr("ui.willCreate") : tr("ui.willLinkOnly")
             });
             const pick = row.createEl("input", { attr: { type: "checkbox" } });
             pick.checked = this.chosen.has(typed);
@@ -3467,8 +3662,9 @@ var require_modals = __commonJS({
 var require_view = __commonJS({
   "src/view.js"(exports2, module2) {
     var { ItemView, Notice, TFile } = require("obsidian");
-    var { VIEW_TYPE, DEFAULT_REL_TYPES } = require_constants();
-    var { asList, attachZoom } = require_util();
+    var { VIEW_TYPE, DEFAULT_REL_TYPES, settingsTypeKey } = require_constants();
+    var { asList, attachZoom, iconButton } = require_util();
+    var { t: tr } = require_i18n();
     var { ghostFrontmatter: ghostFrontmatter2 } = require_markdown();
     var { PresetModal } = require_modals();
     var ContactGraphView2 = class extends ItemView {
@@ -3480,7 +3676,7 @@ var require_view = __commonJS({
         return VIEW_TYPE;
       }
       getDisplayText() {
-        return "Beziehungsgraph";
+        return tr("ui.viewTitle");
       }
       getIcon() {
         return "share-2";
@@ -3498,19 +3694,19 @@ var require_view = __commonJS({
         const center = this.pinnedCenter || fromFile || p.settings.selfNote;
         const { notes, rel } = p.buildGraph();
         if (!notes[center]) {
-          container.createEl("p", { text: `Keine Kontaktnotiz f\xFCr \u201E${center}" gefunden.`, cls: "cg-hint" });
+          container.createEl("p", { text: `No contact note found for "${center}".`, cls: "cg-hint" });
           return;
         }
-        this.kreise = this.kreise || /* @__PURE__ */ new Set();
-        const kreisCount = /* @__PURE__ */ new Map();
+        this.circles = this.circles || /* @__PURE__ */ new Set();
+        const circleCount = /* @__PURE__ */ new Map();
         for (const n of Object.keys(notes)) {
-          for (const k of p.kreisOf(n, notes)) kreisCount.set(k, (kreisCount.get(k) || 0) + 1);
+          for (const k of p.circleOf(n, notes)) circleCount.set(k, (circleCount.get(k) || 0) + 1);
         }
         let viewNotes = notes, viewRel = rel;
-        if (this.kreise.size) {
+        if (this.circles.size) {
           const allowed = /* @__PURE__ */ new Set([center]);
           for (const n of Object.keys(notes)) {
-            if (p.kreisOf(n, notes).some((k) => this.kreise.has(k))) allowed.add(n);
+            if (p.circleOf(n, notes).some((k) => this.circles.has(k))) allowed.add(n);
           }
           viewNotes = {};
           for (const n of allowed) if (notes[n]) viewNotes[n] = notes[n];
@@ -3528,7 +3724,7 @@ var require_view = __commonJS({
         head.createEl("div", { text: center, cls: "cg-title" });
         const sub = head.createDiv({ cls: "cg-sub" });
         const ghostCount = [...found.keys()].filter((n) => notes[n] && notes[n].ghost).length;
-        sub.setText(`${found.size - 1 - ghostCount} Kontakte` + (ghostCount ? ` \xB7 ${ghostCount} Platzhalter` : "") + ` \xB7 Tiefe ${depth}`);
+        sub.setText(`${found.size - 1 - ghostCount} contacts` + (ghostCount ? ` \xB7 ${ghostCount} placeholder(s)` : "") + ` \xB7 Depth ${depth}`);
         const bar = container.createDiv({ cls: "cg-bar" });
         const depthBtn = (label, d) => {
           const b = bar.createEl("button", { text: label, cls: "cg-btn" + (d === depth ? " on" : "") });
@@ -3537,11 +3733,11 @@ var require_view = __commonJS({
             this.render();
           };
         };
-        depthBtn("direkt", 1);
-        depthBtn("2. Grad", 2);
-        depthBtn("3. Grad", 3);
+        depthBtn("direct", 1);
+        depthBtn("2nd degree", 2);
+        depthBtn("3rd degree", 3);
         const toggle = bar.createEl("button", {
-          text: p.settings.showPhotos ? "Fotos" : "Namen",
+          text: p.settings.showPhotos ? "Photos" : "Names",
           cls: "cg-btn on"
         });
         toggle.onclick = async () => {
@@ -3560,9 +3756,9 @@ var require_view = __commonJS({
             pick.value = "";
           };
         }
-        const saveBtn = bar.createEl("button", { text: "Preset speichern", cls: "cg-btn" });
+        const saveBtn = bar.createEl("button", { text: "Save preset", cls: "cg-btn" });
         saveBtn.onclick = () => {
-          new PresetModal(p.app, `Preset f\xFCr ${center}`, async (name) => {
+          new PresetModal(p.app, `Preset for ${center}`, async (name) => {
             if (!name) return;
             const preset = {
               name,
@@ -3575,15 +3771,15 @@ var require_view = __commonJS({
             };
             p.settings.presets = (p.settings.presets || []).filter((x) => x.name !== name).concat([preset]);
             await p.saveData(p.settings);
-            new Notice(`Preset \u201E${name}" gespeichert`);
+            new Notice(`Preset "${name}" saved`);
             this.render();
           }).open();
         };
         const reloadViewBtn = iconButton(bar, "refresh-cw", tr("ui.reloadCard"), null);
-        reloadViewBtn.setAttribute("aria-label", "Ansicht und Notizen neu laden");
+        reloadViewBtn.setAttribute("aria-label", "Reload view and notes");
         reloadViewBtn.onclick = () => p.refreshAll();
-        const saveBlockBtn = bar.createEl("button", { text: "In Notiz", cls: "cg-btn" });
-        saveBlockBtn.setAttribute("aria-label", "Konfiguration als Codeblock in die offene Notiz schreiben");
+        const saveBlockBtn = bar.createEl("button", { text: "To note", cls: "cg-btn" });
+        saveBlockBtn.setAttribute("aria-label", "Write configuration as code block into the open note");
         saveBlockBtn.onclick = async () => {
           const disabled = Object.entries(p.settings.types).filter(([, v]) => v.enabled === false).map(([k]) => k);
           const path = await p.saveConfigToNote(center, {
@@ -3593,42 +3789,42 @@ var require_view = __commonJS({
             photos: p.settings.showPhotos,
             types: disabled
           });
-          if (path) new Notice(`Konfiguration in ${path} geschrieben`);
+          if (path) new Notice(`Configuration written to ${path}`);
         };
         const pngBtn = bar.createEl("button", { text: "PNG", cls: "cg-btn" });
         pngBtn.onclick = async () => {
           pngBtn.setText("\u2026");
           try {
             const file = await this.exportPNG(container.querySelector("svg"), center);
-            new Notice(`Gespeichert: ${file}`);
+            new Notice(`Saved: ${file}`);
           } catch (err) {
-            new Notice(`Export fehlgeschlagen: ${err.message}`);
+            new Notice(`Export failed: ${err.message}`);
           }
           pngBtn.setText("PNG");
         };
         if (center !== p.settings.selfNote) {
-          const back = bar.createEl("button", { text: "zu mir", cls: "cg-btn" });
+          const back = bar.createEl("button", { text: "to me", cls: "cg-btn" });
           back.onclick = () => {
-            const f = p.app.vault.getAbstractFileByPath(`${p.settings.folder}/${p.settings.selfNote}.md`);
+            const f = p.app.vault.getAbstractFileByPath(p.store.path(p.settings.selfNote));
             if (f instanceof TFile) p.app.workspace.getLeaf(false).openFile(f);
           };
         }
-        if (kreisCount.size > 1) {
-          const kreisBar = container.createDiv({ cls: "cg-bar cg-chips" });
-          const allBtn = kreisBar.createEl("button", {
-            text: "alle Kreise",
-            cls: "cg-btn" + (this.kreise.size === 0 ? " on" : "")
+        if (circleCount.size > 1) {
+          const circleBar = container.createDiv({ cls: "cg-bar cg-chips" });
+          const allBtn = circleBar.createEl("button", {
+            text: "all circles",
+            cls: "cg-btn" + (this.circles.size === 0 ? " on" : "")
           });
           allBtn.onclick = () => {
-            this.kreise.clear();
+            this.circles.clear();
             this.render();
           };
-          for (const [k, count] of [...kreisCount.entries()].sort((a, b) => b[1] - a[1])) {
-            const on = this.kreise.has(k);
-            const chip = kreisBar.createEl("button", { text: `${k} (${count})`, cls: "cg-btn" + (on ? " on" : "") });
+          for (const [k, count] of [...circleCount.entries()].sort((a, b) => b[1] - a[1])) {
+            const on = this.circles.has(k);
+            const chip = circleBar.createEl("button", { text: `${k} (${count})`, cls: "cg-btn" + (on ? " on" : "") });
             chip.onclick = () => {
-              if (this.kreise.has(k)) this.kreise.delete(k);
-              else this.kreise.add(k);
+              if (this.circles.has(k)) this.circles.delete(k);
+              else this.circles.add(k);
               this.render();
             };
           }
@@ -3648,7 +3844,7 @@ var require_view = __commonJS({
             this.render();
           };
         };
-        modeBtn("relation", "Beziehungsart");
+        modeBtn("relation", "Relation type");
         for (const f of fields) modeBtn(f, f.charAt(0).toUpperCase() + f.slice(1));
         if (this.mode !== "relation") {
           const values = /* @__PURE__ */ new Map();
@@ -3660,7 +3856,7 @@ var require_view = __commonJS({
           if (values.size) {
             const chipBar = container.createDiv({ cls: "cg-bar cg-chips" });
             const all = chipBar.createEl("button", {
-              text: "alle",
+              text: "all",
               cls: "cg-btn" + (this.sel.size === 0 ? " on" : "")
             });
             all.onclick = () => {
@@ -3678,7 +3874,7 @@ var require_view = __commonJS({
             }
           } else {
             container.createEl("p", {
-              text: `Keine Werte im Feld \u201E${this.mode}" \u2014 trag es im Frontmatter der Kontakte ein.`,
+              text: `No values in field "${this.mode}" \u2014 add it to the frontmatter of your contacts.`,
               cls: "cg-hint"
             });
           }
@@ -3698,6 +3894,7 @@ var require_view = __commonJS({
             this.pinnedCenter = null;
             this.render();
           });
+          p.attachGraphContextMenu(svgEl, { center, notes, found, edges });
           attachZoom(wrap, svgEl, p._zoomState || (p._zoomState = { z: 1 }));
           svgEl.querySelectorAll(".cg-node").forEach((node) => {
             const name = node.getAttribute("data-name");
@@ -3714,17 +3911,17 @@ var require_view = __commonJS({
             });
             node.addEventListener("dblclick", (ev) => {
               ev.preventDefault();
-              const f = p.app.vault.getAbstractFileByPath(`${p.settings.folder}/${name}.md`);
+              const f = p.app.vault.getAbstractFileByPath(p.store.path(name));
               if (f instanceof TFile) p.app.workspace.getLeaf(false).openFile(f);
             });
           });
         }
       }
-      /* ---------------- Beziehungen setzen ---------------- */
-      /* ---------------- Platzhalter ---------------- */
+      /* ---------------- Set relations ---------------- */
+      /* ---------------- Placeholders ---------------- */
       async createGhost(name, notes) {
         const p = this.plugin;
-        const path = `${p.settings.folder}/${name}.md`;
+        const path = p.store.path(name);
         const existing = p.app.vault.getAbstractFileByPath(path);
         if (existing) {
           p.app.workspace.getLeaf(false).openFile(existing);
@@ -3747,10 +3944,10 @@ var require_view = __commonJS({
         const content = ghostFrontmatter2(name, source, field, source ? notes[source].fm : {}, today);
         try {
           const file = await p.app.vault.create(path, content);
-          new Notice(`Notiz \u201E${name}" angelegt`);
+          new Notice(`Note "${name}" created`);
           p.app.workspace.getLeaf(false).openFile(file);
         } catch (err) {
-          new Notice(`Anlegen fehlgeschlagen: ${err.message}`);
+          new Notice(`Creation failed: ${err.message}`);
         }
       }
       /* ---------------- Phase 3 ---------------- */
@@ -3765,15 +3962,16 @@ var require_view = __commonJS({
         p.settings.showPhotos = !!preset.photos;
         if (preset.types) {
           for (const [k, on] of Object.entries(preset.types)) {
-            if (p.settings.types[k]) p.settings.types[k].enabled = on;
+            const mapped = settingsTypeKey(k);
+            if (p.settings.types[mapped]) p.settings.types[mapped].enabled = on;
           }
         }
         p.saveData(p.settings);
         this.render();
-        new Notice(`Preset \u201E${name}" angewendet`);
+        new Notice(`Preset "${name}" applied`);
       }
       async exportPNG(svgEl, center) {
-        if (!svgEl) throw new Error("kein Diagramm sichtbar");
+        if (!svgEl) throw new Error("no graph visible");
         const p = this.plugin;
         const clone = svgEl.cloneNode(true);
         clone.querySelectorAll(".cg-edge-label").forEach((t) => t.remove());
@@ -3792,18 +3990,18 @@ var require_view = __commonJS({
         const img = new Image();
         await new Promise((resolve, reject) => {
           img.onload = resolve;
-          img.onerror = () => reject(new Error("SVG konnte nicht gerendert werden"));
+          img.onerror = () => reject(new Error("SVG could not be rendered"));
           img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
         });
         const canvas = document.createElement("canvas");
         canvas.width = W * scale;
         canvas.height = H * scale;
         const ctx = canvas.getContext("2d");
-        ctx.fillStyle = map["--background-primary"];
+        ctx.fillStyle = (cs.getPropertyValue("--background-primary") || "").trim() || "#ffffff";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-        if (!blob) throw new Error("Canvas lieferte kein Bild");
+        if (!blob) throw new Error("Canvas produced no image");
         const buf = await blob.arrayBuffer();
         const dir = (p.settings.exportFolder || "30_Resources/34_Assets/Beziehungen").replace(/\/+$/, "");
         if (!await p.app.vault.adapter.exists(dir)) {
@@ -3818,7 +4016,7 @@ var require_view = __commonJS({
       }
       renderCentered(name) {
         const p = this.plugin;
-        const f = p.app.vault.getAbstractFileByPath(`${p.settings.folder}/${name}.md`);
+        const f = p.app.vault.getAbstractFileByPath(p.store.path(name));
         if (f instanceof TFile) p.app.workspace.getLeaf(false).openFile(f);
       }
       highlight(svgEl, node) {
@@ -3850,7 +4048,7 @@ var require_view = __commonJS({
           t.setAttribute("text-anchor", "middle");
           let label = e.getAttribute("data-label") || "";
           if (e.getAttribute("data-kind") === "parent") {
-            label = path[step] === a ? "Kind" : "Elternteil";
+            label = path[step] === a ? "Child" : "Parent";
           }
           t.textContent = label;
           svgEl.appendChild(t);
@@ -3870,7 +4068,7 @@ var require_view = __commonJS({
 // src/settings.js
 var require_settings = __commonJS({
   "src/settings.js"(exports2, module2) {
-    var { t: tr2 } = require_i18n();
+    var { t: tr } = require_i18n();
     var { Notice, PluginSettingTab, Setting } = require("obsidian");
     var ContactGraphSettings = class extends PluginSettingTab {
       constructor(plugin) {
@@ -3882,18 +4080,18 @@ var require_settings = __commonJS({
         const { containerEl } = this;
         containerEl.empty();
         containerEl.createEl("h2", { text: "Contact Graph" });
-        new Setting(containerEl).setName(tr2("settings.selfNote.name")).setDesc(tr2("settings.selfNote.desc")).addText((t) => t.setValue(this.plugin.settings.selfNote).onChange(async (v) => {
+        new Setting(containerEl).setName(tr("settings.selfNote.name")).setDesc(tr("settings.selfNote.desc")).addText((t) => t.setValue(this.plugin.settings.selfNote).onChange(async (v) => {
           this.plugin.settings.selfNote = v.trim();
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
         }));
-        new Setting(containerEl).setName(tr2("settings.folder.name")).setDesc(tr2("settings.folder.desc")).addText((t) => t.setValue(this.plugin.settings.folder).onChange(async (v) => {
+        new Setting(containerEl).setName(tr("settings.folder.name")).setDesc(tr("settings.folder.desc")).addText((t) => t.setValue(this.plugin.settings.folder).onChange(async (v) => {
           this.plugin.settings.folder = v.trim();
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
         }));
-        new Setting(containerEl).setName(tr2("settings.depth.name")).setDesc(tr2("settings.depth.desc")).addDropdown((d) => {
-          d.addOption("1", "nur direkt").addOption("2", "bis 2. Grad").addOption("3", "bis 3. Grad");
+        new Setting(containerEl).setName(tr("settings.depth.name")).setDesc(tr("settings.depth.desc")).addDropdown((d) => {
+          d.addOption("1", tr("settings.depth.direct")).addOption("2", tr("settings.depth.toDegree", { n: 2 })).addOption("3", tr("settings.depth.toDegree", { n: 3 }));
           d.setValue(String(this.plugin.settings.defaultDepth));
           d.onChange(async (v) => {
             this.plugin.settings.defaultDepth = +v;
@@ -3901,15 +4099,15 @@ var require_settings = __commonJS({
             this.plugin.refresh();
           });
         });
-        new Setting(containerEl).setName(tr2("settings.exclude.name")).setDesc(tr2("settings.exclude.desc")).addText((t) => t.setValue(this.plugin.settings.exclude).onChange(async (v) => {
+        new Setting(containerEl).setName(tr("settings.exclude.name")).setDesc(tr("settings.exclude.desc")).addText((t) => t.setValue(this.plugin.settings.exclude).onChange(async (v) => {
           this.plugin.settings.exclude = v;
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
         }));
-        containerEl.createEl("h3", { text: "Abschnitte der Kontaktkarte" });
+        containerEl.createEl("h3", { text: tr("settings.sections.heading") });
         containerEl.createEl("p", {
           cls: "setting-item-description",
-          text: tr2("ui.sectionsDesc") + "Der Knopf \u201E\uFF0B Abschnitt\u201C auf der Karte legt fehlende Abschnitte in der Notiz an."
+          text: tr("ui.sectionsDesc") + tr("settings.sections.hint")
         });
         if (!Array.isArray(this.plugin.settings.sections)) this.plugin.settings.sections = [];
         this.plugin.settings.sections.forEach((sec, idx) => {
@@ -3919,7 +4117,7 @@ var require_settings = __commonJS({
             this.plugin.refresh();
             this.display();
           })).addDropdown((d) => {
-            d.addOption("text", "Text").addOption("journal", "Verlauf (Liste)").addOption("address", "Adresse (Karte)").addOption("graph", "Graph (konfigurierbar)");
+            d.addOption("text", tr("settings.sectionType.text")).addOption("journal", tr("settings.sectionType.journal")).addOption("address", tr("settings.sectionType.address")).addOption("graph", tr("settings.sectionType.graph"));
             d.setValue(sec.type || "text");
             d.onChange(async (v) => {
               sec.type = v;
@@ -3928,14 +4126,14 @@ var require_settings = __commonJS({
               this.display();
             });
           }).addText((txt) => {
-            txt.setPlaceholder("Filter, z. B. Besprechung").setValue(sec.filter || "");
+            txt.setPlaceholder(tr("settings.sections.filterPlaceholder")).setValue(sec.filter || "");
             txt.onChange(async (v) => {
               sec.filter = v.trim();
               await this.plugin.saveData(this.plugin.settings);
               this.plugin.refresh();
             });
           });
-          row.addExtraButton((b) => b.setIcon("arrow-up").setTooltip(tr2("ui.up")).onClick(async () => {
+          row.addExtraButton((b) => b.setIcon("arrow-up").setTooltip(tr("ui.up")).onClick(async () => {
             if (idx === 0) return;
             const arr = this.plugin.settings.sections;
             [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
@@ -3943,7 +4141,7 @@ var require_settings = __commonJS({
             this.plugin.refresh();
             this.display();
           }));
-          row.addExtraButton((b) => b.setIcon("arrow-down").setTooltip(tr2("ui.down")).onClick(async () => {
+          row.addExtraButton((b) => b.setIcon("arrow-down").setTooltip(tr("ui.down")).onClick(async () => {
             const arr = this.plugin.settings.sections;
             if (idx >= arr.length - 1) return;
             [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
@@ -3951,27 +4149,27 @@ var require_settings = __commonJS({
             this.plugin.refresh();
             this.display();
           }));
-          row.addExtraButton((b) => b.setIcon("trash").setTooltip(tr2("ui.remove")).onClick(async () => {
+          row.addExtraButton((b) => b.setIcon("trash").setTooltip(tr("ui.remove")).onClick(async () => {
             this.plugin.settings.sections.splice(idx, 1);
             await this.plugin.saveData(this.plugin.settings);
             this.plugin.refresh();
             this.display();
           }));
         });
-        new Setting(containerEl).setName(tr2("settings.sections.add")).setDesc(tr2("settings.sections.addDesc")).addText((txt) => {
-          txt.setPlaceholder("z. B. Besprechungen");
+        new Setting(containerEl).setName(tr("settings.sections.add")).setDesc(tr("settings.sections.addDesc")).addText((txt) => {
+          txt.setPlaceholder(tr("settings.sections.namePlaceholder"));
           this.newSectionInput = txt;
         }).addDropdown((d) => {
-          d.addOption("text", "Text").addOption("journal", "Verlauf").addOption("address", "Adresse").addOption("graph", "Graph");
+          d.addOption("text", tr("settings.sectionType.text")).addOption("journal", tr("settings.sectionType.journal")).addOption("address", tr("settings.sectionType.address")).addOption("graph", tr("settings.sectionType.graph"));
           d.setValue("text");
           d.onChange((v) => {
             this.newSectionType = v;
           });
-        }).addButton((b) => b.setButtonText(tr2("ui.add")).onClick(async () => {
+        }).addButton((b) => b.setButtonText(tr("ui.add")).onClick(async () => {
           const title = (this.newSectionInput && this.newSectionInput.getValue() || "").trim();
           if (!title) return;
           if (this.plugin.settings.sections.some((s) => s.title === title)) {
-            new Notice(tr2("ui.exists"));
+            new Notice(tr("ui.exists"));
             return;
           }
           this.plugin.settings.sections.push({ title, type: this.newSectionType || "text", filter: "" });
@@ -3979,81 +4177,81 @@ var require_settings = __commonJS({
           this.plugin.refresh();
           this.display();
         }));
-        containerEl.createEl("h3", { text: "Kreise (Filter)" });
+        containerEl.createEl("h3", { text: tr("settings.circles.heading") });
         containerEl.createEl("p", {
           cls: "setting-item-description",
-          text: "Kreise sind die Chips \xFCber dem Diagramm: Familie, Arbeit, Freunde. Sie filtern den ganzen Graphen; ohne Auswahl wird alles gezeigt."
+          text: tr("settings.circles.desc")
         });
-        new Setting(containerEl).setName(tr2("settings.kreisField.name")).setDesc(tr2("settings.kreisField.desc")).addText((txt) => txt.setValue(this.plugin.settings.kreisField).onChange(async (v) => {
-          this.plugin.settings.kreisField = v.trim() || "circle";
+        new Setting(containerEl).setName(tr("settings.circleField.name")).setDesc(tr("settings.circleField.desc")).addText((txt) => txt.setValue(this.plugin.settings.circleField).onChange(async (v) => {
+          this.plugin.settings.circleField = v.trim() || "circle";
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
         }));
-        new Setting(containerEl).setName(tr2("settings.kreisFallback.name")).setDesc("Ohne Eintrag: Familie bei verwandtschaftlicher Verkn\xFCpfung, Arbeit bei " + tr2("ui.kreisFallbackDesc")).addToggle((tg) => tg.setValue(this.plugin.settings.kreisFallback !== false).onChange(async (v) => {
-          this.plugin.settings.kreisFallback = v;
+        new Setting(containerEl).setName(tr("settings.circleFallback.name")).setDesc(tr("settings.circleFallback.desc") + tr("ui.circleFallbackDesc")).addToggle((tg) => tg.setValue(this.plugin.settings.circleFallback !== false).onChange(async (v) => {
+          this.plugin.settings.circleFallback = v;
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
         }));
-        containerEl.createEl("h3", { text: "Merkmale" });
+        containerEl.createEl("h3", { text: tr("settings.attributes.heading") });
         containerEl.createEl("p", {
           cls: "setting-item-description",
-          text: "Frontmatter-Felder, nach denen du gruppieren und filtern kannst. Komma-getrennt."
+          text: tr("settings.attributes.desc")
         });
-        new Setting(containerEl).setName(tr2("settings.fields.name")).setDesc(tr2("settings.fields.desc")).addText((t) => t.setValue(this.plugin.settings.attrFields).onChange(async (v) => {
+        new Setting(containerEl).setName(tr("settings.fields.name")).setDesc(tr("settings.fields.desc")).addText((t) => t.setValue(this.plugin.settings.attrFields).onChange(async (v) => {
           this.plugin.settings.attrFields = v;
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
         }));
-        new Setting(containerEl).setName(tr2("settings.blobOpacity.name")).setDesc(tr2("settings.blobOpacity.desc")).addSlider((sl) => sl.setLimits(0.05, 0.4, 0.01).setValue(Number(this.plugin.settings.blobOpacity)).setDynamicTooltip().onChange(async (v) => {
+        new Setting(containerEl).setName(tr("settings.blobOpacity.name")).setDesc(tr("settings.blobOpacity.desc")).addSlider((sl) => sl.setLimits(0.05, 0.4, 0.01).setValue(Number(this.plugin.settings.blobOpacity)).setDynamicTooltip().onChange(async (v) => {
           this.plugin.settings.blobOpacity = v;
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
         }));
-        new Setting(containerEl).setName(tr2("settings.blobPad.name")).setDesc(tr2("settings.blobPad.desc")).addSlider((sl) => sl.setLimits(20, 90, 2).setValue(Number(this.plugin.settings.blobPad)).setDynamicTooltip().onChange(async (v) => {
+        new Setting(containerEl).setName(tr("settings.blobPad.name")).setDesc(tr("settings.blobPad.desc")).addSlider((sl) => sl.setLimits(20, 90, 2).setValue(Number(this.plugin.settings.blobPad)).setDynamicTooltip().onChange(async (v) => {
           this.plugin.settings.blobPad = v;
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
         }));
-        new Setting(containerEl).setName(tr2("settings.exportFolder.name")).setDesc(tr2("settings.exportFolder.desc")).addText((t) => t.setValue(this.plugin.settings.exportFolder).onChange(async (v) => {
+        new Setting(containerEl).setName(tr("settings.exportFolder.name")).setDesc(tr("settings.exportFolder.desc")).addText((t) => t.setValue(this.plugin.settings.exportFolder).onChange(async (v) => {
           this.plugin.settings.exportFolder = v.trim();
           await this.plugin.saveData(this.plugin.settings);
         }));
-        containerEl.createEl("h3", { text: "Presets" });
+        containerEl.createEl("h3", { text: tr("settings.presets.heading") });
         const presets = this.plugin.settings.presets || [];
         if (!presets.length) {
-          containerEl.createEl("p", { cls: "setting-item-description", text: "Noch keine Presets gespeichert." });
+          containerEl.createEl("p", { cls: "setting-item-description", text: tr("settings.presets.empty") });
         }
         for (const preset of presets) {
-          new Setting(containerEl).setName(preset.name).setDesc(`${preset.center} \xB7 Tiefe ${preset.depth} \xB7 ${preset.mode}`).addButton((b) => b.setButtonText(tr2("ui.delete")).setWarning().onClick(async () => {
+          new Setting(containerEl).setName(preset.name).setDesc(tr("settings.presets.summary", { center: preset.center, depth: preset.depth, mode: preset.mode })).addButton((b) => b.setButtonText(tr("ui.delete")).setWarning().onClick(async () => {
             this.plugin.settings.presets = presets.filter((x) => x.name !== preset.name);
             await this.plugin.saveData(this.plugin.settings);
             this.display();
           }));
         }
-        containerEl.createEl("h3", { text: "Farben" });
-        new Setting(containerEl).setName(tr2("settings.themeColors.name")).setDesc("Farben aus dem aktiven Obsidian-Theme statt fester Werte. Wirkt f\xFCr Kanten, Blobs, Zentrum und Platzhalter \u2014 hell wie dunkel.").addToggle((tg) => tg.setValue(this.plugin.settings.themeColors !== false).onChange(async (v) => {
+        containerEl.createEl("h3", { text: tr("settings.colors.heading") });
+        new Setting(containerEl).setName(tr("settings.themeColors.name")).setDesc(tr("settings.themeColors.desc")).addToggle((tg) => tg.setValue(this.plugin.settings.themeColors !== false).onChange(async (v) => {
           this.plugin.settings.themeColors = v;
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
           this.display();
         }));
-        containerEl.createEl("h3", { text: "Graph" });
-        new Setting(containerEl).setName(tr2("settings.familyOnly.name")).setDesc("An: Freunde und Kollegen sind Endstation, \xFCber sie hinaus wird nicht gesucht. Aus: auch deren Umfeld wird einbezogen.").addToggle((tg) => tg.setValue(this.plugin.settings.expandFamily !== false).onChange(async (v) => {
+        containerEl.createEl("h3", { text: tr("settings.graph.heading") });
+        new Setting(containerEl).setName(tr("settings.familyOnly.name")).setDesc(tr("settings.familyOnly.desc")).addToggle((tg) => tg.setValue(this.plugin.settings.expandFamily !== false).onChange(async (v) => {
           this.plugin.settings.expandFamily = v;
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
         }));
-        containerEl.createEl("h3", { text: "Beziehungsarten" });
+        containerEl.createEl("h3", { text: tr("settings.relTypes.heading") });
         if (this.plugin.settings.themeColors !== false) {
           containerEl.createEl("p", {
             cls: "setting-item-description",
-            text: "Eigene Farben sind ausgeblendet, solange die Themenfarben aktiv sind."
+            text: tr("settings.relTypes.themeHint")
           });
         }
-        containerEl.createEl("p", { cls: "setting-item-description", text: "Farbe, Beschriftung und Linienstil je Feld." });
+        containerEl.createEl("p", { cls: "setting-item-description", text: tr("settings.relTypes.hint") });
         const themed = this.plugin.settings.themeColors !== false;
         for (const [key, t] of Object.entries(this.plugin.settings.types)) {
-          const s = new Setting(containerEl).setName(key).addText((txt) => txt.setPlaceholder("Bezeichnung").setValue(t.label).onChange(async (v) => {
+          const s = new Setting(containerEl).setName(key).addText((txt) => txt.setPlaceholder(tr("settings.relTypes.labelPlaceholder")).setValue(t.label).onChange(async (v) => {
             t.label = v;
             await this.plugin.saveData(this.plugin.settings);
             this.plugin.refresh();
@@ -4065,11 +4263,11 @@ var require_settings = __commonJS({
               this.plugin.refresh();
             }));
           }
-          s.addToggle((tg) => tg.setValue(t.enabled !== false).setTooltip(tr2("ui.visible")).onChange(async (v) => {
+          s.addToggle((tg) => tg.setValue(t.enabled !== false).setTooltip(tr("ui.visible")).onChange(async (v) => {
             t.enabled = v;
             await this.plugin.saveData(this.plugin.settings);
             this.plugin.refresh();
-          })).addToggle((tg) => tg.setValue(!!t.dashed).setTooltip(tr2("ui.dashed")).onChange(async (v) => {
+          })).addToggle((tg) => tg.setValue(!!t.dashed).setTooltip(tr("ui.dashed")).onChange(async (v) => {
             t.dashed = v;
             await this.plugin.saveData(this.plugin.settings);
             this.plugin.refresh();
@@ -4081,26 +4279,198 @@ var require_settings = __commonJS({
   }
 });
 
+// src/graphmenu.js
+var require_graphmenu = __commonJS({
+  "src/graphmenu.js"(exports2, module2) {
+    var { Menu, Notice } = require("obsidian");
+    var { t: tr } = require_i18n();
+    var { DEFAULT_REL_TYPES } = require_constants();
+    var { ContactModal, RelationPickerModal } = require_modals();
+    function genderOf(notes, name) {
+      const fm = notes[name] && notes[name].fm || {};
+      return String(fm.gender || "").toLowerCase();
+    }
+    function nonSelfFor(center, name, selfNote) {
+      if (!selfNote) return null;
+      if (center === selfNote && name !== selfNote) return name;
+      if (name === selfNote && center !== selfNote) return center;
+      return null;
+    }
+    function edgeLabel(plugin, edge, notes) {
+      const selfNote = plugin.settings.selfNote;
+      if (edge.kind === "parent") {
+        return plugin.relLabel("children", genderOf(notes, edge.to)) || tr("relations.child.n");
+      }
+      if (edge.kind === "relation") {
+        const nonSelf = edge.from === selfNote ? edge.to : edge.from;
+        const raw = notes[nonSelf] && notes[nonSelf].fm && notes[nonSelf].fm.relation || "";
+        return plugin.relationLabel(String(raw), genderOf(notes, nonSelf)) || String(raw) || tr("field.relation");
+      }
+      return plugin.relLabel(edge.kind, genderOf(notes, edge.to)) || edge.kind;
+    }
+    async function removeEdge(plugin, center, name, edge) {
+      const selfNote = plugin.settings.selfNote;
+      if (edge.kind === "relation") {
+        const nonSelf = edge.from === selfNote ? edge.to : edge.from;
+        if (nonSelf) await plugin.store.patchFrontmatter(nonSelf, (fm) => {
+          delete fm.relation;
+        });
+        return;
+      }
+      if (edge.kind === "parent") {
+        await plugin.store.removeRelation(edge.from, "children", edge.to);
+        return;
+      }
+      await plugin.store.removeRelation(edge.from, edge.kind, edge.to);
+    }
+    async function retypeEdge(plugin, center, name, edge, rt) {
+      const selfNote = plugin.settings.selfNote;
+      const nonSelf = nonSelfFor(center, name, selfNote);
+      if (edge.kind === "relation" && nonSelf) {
+        await plugin.store.patchFrontmatter(nonSelf, (fm) => {
+          fm.relation = rt.key;
+        });
+      } else {
+        await removeEdge(plugin, center, name, edge);
+        await plugin.addRelation(center, rt.field, name);
+      }
+    }
+    async function addNewRelation(plugin, center, name, rt) {
+      const nonSelf = nonSelfFor(center, name, plugin.settings.selfNote);
+      if (nonSelf) {
+        await plugin.store.patchFrontmatter(nonSelf, (fm) => {
+          fm.relation = rt.key;
+        });
+      } else {
+        await plugin.addRelation(center, rt.field, name);
+      }
+    }
+    function addTypeSubmenu(plugin, menu, { center, name, notes, edge }) {
+      const gender = genderOf(notes, name);
+      const types = plugin.settings.relTypes || DEFAULT_REL_TYPES;
+      for (const rt of types) {
+        menu.addItem((item) => item.setTitle(plugin.relLabel(rt.field, gender) || rt.field).onClick(async () => {
+          if (edge) {
+            await retypeEdge(plugin, center, name, edge, rt);
+            new Notice(tr("ui.relationChanged"));
+          } else {
+            await addNewRelation(plugin, center, name, rt);
+            new Notice(tr("ui.relationAdded"));
+          }
+          plugin.refreshAll();
+        }));
+      }
+    }
+    function buildNodeMenu2(plugin, menu, { center, name, notes, found, edges }) {
+      const info = found.get(name);
+      const isCenter = name === center;
+      const direct = !isCenter && !!(info && info.path && info.path.length === 1);
+      const isGhost = !!(notes[name] && notes[name].ghost);
+      const rels = isCenter ? [] : [...edges.values()].filter((e) => e.from === center && e.to === name || e.from === name && e.to === center);
+      menu.addItem((item) => {
+        item.setTitle(tr("ui.menuEditRelation")).setDisabled(!direct || !rels.length);
+        if (direct && rels.length) {
+          if (rels.length === 1) {
+            addTypeSubmenu(plugin, item.setSubmenu(), { center, name, notes, edge: rels[0] });
+          } else {
+            const sub = item.setSubmenu();
+            for (const e of rels) {
+              sub.addItem((it) => {
+                it.setTitle(edgeLabel(plugin, e, notes));
+                addTypeSubmenu(plugin, it.setSubmenu(), { center, name, notes, edge: e });
+              });
+            }
+          }
+        }
+      });
+      menu.addItem((item) => {
+        item.setTitle(tr("ui.menuDeleteRelation")).setDisabled(!direct || !rels.length);
+        if (direct && rels.length) {
+          if (rels.length === 1) {
+            item.onClick(async () => {
+              await removeEdge(plugin, center, name, rels[0]);
+              new Notice(tr("ui.relationDeleted"));
+              plugin.refreshAll();
+            });
+          } else {
+            const sub = item.setSubmenu();
+            for (const e of rels) {
+              sub.addItem((it) => it.setTitle(edgeLabel(plugin, e, notes)).onClick(async () => {
+                await removeEdge(plugin, center, name, e);
+                new Notice(tr("ui.relationDeleted"));
+                plugin.refreshAll();
+              }));
+            }
+          }
+        }
+      });
+      menu.addItem((item) => {
+        item.setTitle(tr("ui.menuNewRelation")).setDisabled(direct || isCenter);
+        if (!direct && !isCenter) {
+          addTypeSubmenu(plugin, item.setSubmenu(), { center, name, notes, edge: null });
+        }
+      });
+      menu.addSeparator();
+      menu.addItem((item) => item.setTitle(isGhost ? tr("ui.menuCreateContact") : tr("ui.menuEditContact")).onClick(() => {
+        if (isGhost) new ContactModal(plugin.app, plugin, { isNew: true, name }).open();
+        else new ContactModal(plugin.app, plugin, { name }).open();
+      }));
+    }
+    function buildEmptyMenu2(plugin, menu, { center }) {
+      menu.addItem((item) => item.setTitle(tr("ui.menuNewRelation")).onClick(() => new RelationPickerModal(
+        plugin.app,
+        plugin,
+        center,
+        null,
+        () => plugin.refreshAll()
+      ).open()));
+      menu.addItem((item) => item.setTitle(tr("ui.menuReloadGraph")).onClick(() => plugin.refreshAll()));
+    }
+    function attachGraphContextMenu(plugin, svgEl, { center, notes, found, edges }) {
+      if (!svgEl) return;
+      svgEl.querySelectorAll(".cg-node").forEach((nodeEl) => {
+        nodeEl.addEventListener("contextmenu", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const name = nodeEl.getAttribute("data-name");
+          const menu = new Menu();
+          buildNodeMenu2(plugin, menu, { center, name, notes, found, edges });
+          menu.showAtMouseEvent(ev);
+        });
+      });
+      svgEl.addEventListener("contextmenu", (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest(".cg-node")) return;
+        ev.preventDefault();
+        const menu = new Menu();
+        buildEmptyMenu2(plugin, menu, { center });
+        menu.showAtMouseEvent(ev);
+      });
+    }
+    module2.exports = { attachGraphContextMenu, buildNodeMenu: buildNodeMenu2, buildEmptyMenu: buildEmptyMenu2, nonSelfFor };
+  }
+});
+
 // src/plugin.js
 var require_plugin = __commonJS({
   "src/plugin.js"(exports2, module2) {
     var { Plugin, Notice, Menu, MarkdownRenderer } = require("obsidian");
-    var { VIEW_TYPE, DEFAULT_SETTINGS, DEFAULT_SECTIONS, ROLE, ROLE_M, ROLE_W, SECTORS, PALETTE, THEME_PALETTE, THEME_GROUP_COLOR, THEME_KIND, DEFAULT_REL_TYPES, normalizeGroup, relTypeByValue, sectionHeading, sectionLabel, sectionText, groupLabel } = require_constants();
-    var { t: tr2, detectLocale } = require_i18n();
-    var { clean, asList, esc: esc2, blobPath, attachGraphHover, attachZoom } = require_util();
-    var { scanSections, parseJournal: parseJournal2, formatJournal: formatJournal2, parseGifts, formatGift } = require_markdown();
+    var { VIEW_TYPE, DEFAULT_SETTINGS, DEFAULT_SECTIONS, ROLE, ROLE_M, ROLE_W, SECTORS, PALETTE, THEME_PALETTE, THEME_GROUP_COLOR, THEME_KIND, DEFAULT_REL_TYPES, normalizeGroup, relTypeByValue, sectionHeading, sectionLabel, sectionText, groupLabel, settingsTypeKey, migrateTypes } = require_constants();
+    var { t: tr, detectLocale } = require_i18n();
+    var { clean, asList, esc: esc2, sanitizeFileName, blobPath, attachGraphHover, attachZoom } = require_util();
+    var { scanSections, parseJournal: parseJournal2, formatJournal: formatJournal2, parseGifts, formatGift, readFrontmatter } = require_markdown();
     var { ContactStore } = require_store();
     var { sectorLayout, GraphBuilder } = require_graph();
     var { ContactGraphView: ContactGraphView2 } = require_view();
     var { ContactGraphSettings } = require_settings();
-    var { iconButton: iconButton2, setButtonIcon, textIconButton } = require_util();
+    var { iconButton, setButtonIcon, textIconButton } = require_util();
     var { ConfirmModal, JournalEntryModal, GiftModal, CompletionModal, ContactModal, BulkModal, SectionEditModal, GraphConfigModal } = require_modals();
+    var { attachGraphContextMenu: wireGraphContextMenu } = require_graphmenu();
     var ContactGraph2 = class extends Plugin {
       get graph() {
         if (!this._graph) this._graph = new GraphBuilder(this.app, () => this.settings);
         return this._graph;
       }
-      /* Gespeicherte Abschnitte auf Kennungen und technische Überschriften heben */
+      /* Normalize saved sections to ids and technical headings */
       normalizeSections() {
         const list = Array.isArray(this.settings.sections) ? this.settings.sections : null;
         if (!list) return;
@@ -4126,7 +4496,15 @@ var require_plugin = __commonJS({
       }
       async onload() {
         this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
-        this.settings.types = Object.assign({}, DEFAULT_SETTINGS.types, this.settings.types || {});
+        this.settings.types = migrateTypes(Object.assign({}, DEFAULT_SETTINGS.types, this.settings.types || {}));
+        if (this.settings.kreisField !== void 0) {
+          this.settings.circleField = this.settings.kreisField;
+          delete this.settings.kreisField;
+        }
+        if (this.settings.kreisFallback !== void 0) {
+          this.settings.circleFallback = this.settings.kreisFallback;
+          delete this.settings.kreisFallback;
+        }
         detectLocale();
         this.normalizeSections();
         if (Array.isArray(this.settings.sections) && !this.settings.sections.some((s) => s.type === "graph")) {
@@ -4141,8 +4519,8 @@ var require_plugin = __commonJS({
             new ContactModal(this.app, this, { isNew: true }).open();
           }
         });
-        this.addRibbonIcon("share-2", "Beziehungsgraph", () => this.openView());
-        this.addCommand({ id: "open-graph", name: tr2("ui.commandOpen"), callback: () => this.openView() });
+        this.addRibbonIcon("share-2", tr("ui.ribbonTitle"), () => this.openView());
+        this.addCommand({ id: "open-graph", name: tr("ui.commandOpen"), callback: () => this.openView() });
         this.registerMarkdownCodeBlockProcessor("contact-graph", (src, el, ctx) => {
           const name = (ctx.sourcePath || "").split("/").pop().replace(/\.md$/, "");
           this.renderGraphBlock(el, src, name);
@@ -4153,12 +4531,12 @@ var require_plugin = __commonJS({
         });
         this.addCommand({
           id: "contact-edit",
-          name: "Kontakt bearbeiten",
+          name: "Edit contact",
           callback: () => {
             const active = this.app.workspace.getActiveFile();
             const name = active && active.path.startsWith(this.settings.folder + "/") ? active.basename : null;
             if (!name) {
-              new Notice(tr2("ui.noContactNote"));
+              new Notice(tr("ui.noContactNote"));
               return;
             }
             new ContactModal(this.app, this, { name }).open();
@@ -4166,27 +4544,27 @@ var require_plugin = __commonJS({
         });
         this.addCommand({
           id: "contact-new",
-          name: "Neuen Kontakt anlegen",
+          name: "Create contact",
           callback: () => new ContactModal(this.app, this, { isNew: true }).open()
         });
         this.addCommand({
-          id: "bulk-verhaeltnis",
-          name: tr2("ui.bulkTitle"),
+          id: "bulk-relation",
+          name: tr("ui.bulkTitle"),
           callback: () => new BulkModal(this.app, this).open()
         });
         this.addCommand({
           id: "complete-relations",
-          name: tr2("ui.commandComplete"),
+          name: tr("ui.commandComplete"),
           callback: () => this.openCompletion()
         });
         this.addCommand({
           id: "toggle-photos",
-          name: "Fotos/Namen umschalten",
+          name: "Toggle photos/names",
           callback: async () => {
             this.settings.showPhotos = !this.settings.showPhotos;
             await this.saveData(this.settings);
             this.refresh();
-            new Notice(this.settings.showPhotos ? "Profilbilder an" : "Namen statt Bildern");
+            new Notice(this.settings.showPhotos ? "Profile pictures on" : "Names instead of images");
           }
         });
         this.addSettingTab(new ContactGraphSettings(this));
@@ -4209,20 +4587,20 @@ var require_plugin = __commonJS({
       planCompletion() {
         return this.graph.planCompletion();
       }
-      /* Profilbilder und Namensfelder */
+      /* Profile pictures and name fields */
       auxIssues(notes) {
         return this.graph.auxIssues(notes);
       }
-      /* Verlaufseintrag anhängen */
-      /* Kreis und Verhältnis aus den Beziehungen zur Ich-Person ableiten */
+      /* Append journal entry */
+      /* Derive circle and relation from relations to the self note */
       autoMeta(name) {
         return this.graph.autoMeta(name);
       }
-      /* Nach dem Verknüpfen mit mir: Verhältnis und Kreis setzen, wenn leer */
+      /* After linking with me: set relation and circle when empty */
       async applyAutoMeta(target, field) {
         return this.store.applyAutoMeta(target, field);
       }
-      /* Profilbild aus einer Datei übernehmen und im Anhänge-Ordner ablegen */
+      /* Take profile picture from a file and store it in the attachments folder */
       async setContactImage(name, file) {
         const ok = await this.store.setImage(name, file);
         if (ok) {
@@ -4231,7 +4609,7 @@ var require_plugin = __commonJS({
         }
         return ok;
       }
-      /* Aus einem Namen einen Kontakt anlegen: Vorname, weitere Namen, Nachname */
+      /* Create a contact from a name: first name, middle names, last name */
       splitName(full) {
         return this.store.splitName(full);
       }
@@ -4251,7 +4629,19 @@ var require_plugin = __commonJS({
       async applyCompletion(plan) {
         return this.store.applyCompletion(plan);
       }
-      /* ---------------- Graph als Codeblock ---------------- */
+      /* Make `name`'s relations mutual with its contacts; add-only, never removes */
+      async syncRelations(name) {
+        const plan = this.graph.syncPlan(name);
+        if (!plan.length) return 0;
+        const res = await this.store.applyCompletion(plan);
+        return res.added;
+      }
+      /* Relation conflicts (multiple groups) involving `name` */
+      conflictsFor(name) {
+        const notes = this.contacts();
+        return this.graph.conflictIssues(notes).filter((c) => c.name === name || c.other === name);
+      }
+      /* ---------------- Graph as code block ---------------- */
       parseBlockConfig(src) {
         const cfg = {};
         const cleaned = String(src || "").replace(/```[a-zA-Z]*\s*\n?/g, "");
@@ -4280,7 +4670,7 @@ var require_plugin = __commonJS({
         const center = cfg.center || noteName;
         const { notes, rel } = this.buildGraph();
         if (!notes[center]) {
-          el.createEl("p", { cls: "cg-hint", text: `Kontakt \u201E${center}" nicht gefunden.` });
+          el.createEl("p", { cls: "cg-hint", text: `Contact "${center}" not found.` });
           return;
         }
         const depth = cfg.depth || 2;
@@ -4291,8 +4681,11 @@ var require_plugin = __commonJS({
         const savedTypes = this.settings.types;
         const disabled = cfg.types || cfg.hide || [];
         if (disabled.length) {
+          const disabledKeys = new Set(disabled.map(settingsTypeKey));
           const copy = {};
-          for (const [k, v] of Object.entries(savedTypes)) copy[k] = Object.assign({}, v, { enabled: !disabled.includes(k) });
+          for (const [k, v] of Object.entries(savedTypes)) {
+            copy[k] = Object.assign({}, v, { enabled: !disabledKeys.has(settingsTypeKey(k)) });
+          }
           this.settings.types = copy;
         }
         try {
@@ -4303,12 +4696,13 @@ var require_plugin = __commonJS({
           if (svgEl) {
             attachGraphHover(svgEl);
             attachZoom(wrap, svgEl, this._zoomState || (this._zoomState = { z: 1 }));
+            this.attachGraphContextMenu(svgEl, { center, notes, found, edges });
             if (cfg.height) wrap.style.maxHeight = `${cfg.height}px`;
           }
           if (found.size <= 1) {
             const hint = el.createDiv({ cls: "cg-empty-hint" });
-            hint.createEl("span", { text: tr2("ui.graphEmpty") });
-            const b = hint.createEl("button", { cls: "cg-btn", text: tr2("ui.graphAddRelation") });
+            hint.createEl("span", { text: tr("ui.graphEmpty") });
+            const b = hint.createEl("button", { cls: "cg-btn", text: tr("ui.graphAddRelation") });
             b.onclick = () => new ContactModal(this.app, this, { name: center }).open();
           }
           const foot = el.createDiv({ cls: "cg-embed-foot" });
@@ -4319,11 +4713,11 @@ var require_plugin = __commonJS({
           this.settings.types = savedTypes;
         }
       }
-      /* Aktuelle Ansicht in die offene Notiz schreiben */
+      /* Write current view into the open note */
       async saveConfigToNote(center, cfg) {
         const file = this.app.workspace.getActiveFile();
         if (!file) {
-          new Notice(tr2("ui.noNote"));
+          new Notice(tr("ui.noNote"));
           return null;
         }
         const lines = [
@@ -4342,19 +4736,18 @@ var require_plugin = __commonJS({
         });
         return file.path;
       }
-      /* ---------------- Karten-Renderer ---------------- */
+      /* ---------------- Card renderer ---------------- */
       async renderContactCard(el, name, ctx) {
         el.empty();
         this.normalizeSections();
         await this.store.migrateSections(name);
-        const file = this.app.vault.getAbstractFileByPath(`${this.settings.folder}/${name}.md`);
+        const file = this.app.vault.getAbstractFileByPath(this.store.path(name));
         if (!file) {
-          el.createEl("p", { text: `Kontakt \u201E${name}" nicht gefunden.` });
+          el.createEl("p", { text: `Contact "${name}" not found.` });
           return;
         }
-        const cache = this.app.metadataCache.getFileCache(file);
-        const fm = cache && cache.frontmatter || {};
         const body = await this.app.vault.read(file);
+        const fm = readFrontmatter(body);
         const card = el.createDiv({ cls: "cg-card" });
         const profile = card.createDiv({ cls: "cg-profile" });
         const media = profile.createDiv({ cls: "cg-profile-media" });
@@ -4377,14 +4770,6 @@ var require_plugin = __commonJS({
             text: name.split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase()
           });
         }
-        media.createDiv({ cls: "cg-profile-shade" });
-        const editBtn = iconButton2(
-          media,
-          "pencil",
-          tr2("ui.editContact"),
-          () => new ContactModal(this.app, this, { name }).open(),
-          "cg-profile-edit"
-        );
         const reloadCard = () => this.renderContactCard(el, name, ctx);
         const applyImage = async (file2) => {
           if (!file2 || !/^image\//.test(file2.type || "image/")) return;
@@ -4402,14 +4787,9 @@ var require_plugin = __commonJS({
           const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
           if (f) await applyImage(f);
         };
-        const reloadBtn = iconButton2(
-          media,
-          "refresh-cw",
-          tr2("ui.reloadCard"),
-          () => this.renderContactCard(el, name, ctx),
-          "cg-profile-edit cg-profile-reload"
-        );
-        const idBox = media.createDiv({ cls: "cg-profile-id" });
+        const bodyBox = profile.createDiv({ cls: "cg-profile-body" });
+        const headRow = bodyBox.createDiv({ cls: "cg-profile-head" });
+        const idBox = headRow.createDiv({ cls: "cg-profile-id" });
         idBox.createEl("h1", { text: name, cls: "cg-profile-name" });
         const roleParts = [fm.position, fm.company].filter(Boolean);
         const roleText = roleParts.length ? roleParts.join(" \xB7 ") : fm.arbeit || "";
@@ -4419,10 +4799,17 @@ var require_plugin = __commonJS({
           if (text) badges.createEl("span", { cls: `cg-badge ${cls || ""}`, text: String(text) });
         };
         const auto = this.autoMeta(name) || null;
-        addBadge(groupLabel(fm.circle || auto && auto.group), "cg-badge-kreis");
+        addBadge(groupLabel(fm.circle || auto && auto.group), "cg-badge-circle");
         addBadge(fm.relation || auto && auto.label, "cg-badge-verh");
-        addBadge(fm.gender === "m" ? "m\xE4nnlich" : fm.gender === "w" ? "weiblich" : "", "cg-badge-muted");
-        const bodyBox = profile.createDiv({ cls: "cg-profile-body" });
+        addBadge(fm.gender === "m" ? "male" : fm.gender === "w" ? "female" : "", "cg-badge-muted");
+        const tools = headRow.createDiv({ cls: "cg-profile-tools" });
+        iconButton(
+          tools,
+          "pencil",
+          tr("ui.editContact"),
+          () => new ContactModal(this.app, this, { name }).open()
+        );
+        iconButton(tools, "refresh-cw", tr("ui.reloadCard"), () => reloadCard());
         const rows = bodyBox.createDiv({ cls: "cg-inforows" });
         const addRow = (label, value) => {
           if (value === void 0 || value === null || value === "") return;
@@ -4452,7 +4839,7 @@ var require_plugin = __commonJS({
           for (const other of names) {
             const ofm = (allNotes2[other] || {}).fm || {};
             const chip = chips.createEl("span", { cls: "cg-chip cg-chip-link", text: other });
-            chip.setAttribute("title", `${other} \xB7 ${this.relLabel(rt.field, ofm.geschlecht)}`);
+            chip.setAttribute("title", `${other} \xB7 ${this.relLabel(rt.field, ofm.gender)}`);
             chip.onclick = () => this.app.workspace.openLinkText(other, file.path, false);
           }
         }
@@ -4469,7 +4856,7 @@ var require_plugin = __commonJS({
           this.renderSection(secWrap, sec, text, file, name, el, ctx);
         }
         const addWrap = card.createDiv({ cls: "cg-addsection" });
-        const addBtn = textIconButton(addWrap, "plus", tr2("section.add"), null, "cg-add-btn");
+        const addBtn = textIconButton(addWrap, "plus", tr("section.add"), null, "cg-add-btn");
         addBtn.onclick = (ev) => {
           const menu = new Menu();
           let any = false;
@@ -4482,7 +4869,7 @@ var require_plugin = __commonJS({
 
 ## ${sectionHeading(sec)}
 `);
-                new Notice(tr2("ui.sectionAdded", { title: sectionLabel(sec) }));
+                new Notice(tr("ui.sectionAdded", { title: sectionLabel(sec) }));
                 this.renderContactCard(el, name, ctx);
                 setTimeout(() => {
                   if (sec.type === "graph") {
@@ -4507,14 +4894,14 @@ var require_plugin = __commonJS({
             }
           }
           if (!any) {
-            new Notice(tr2("ui.sectionAllFilled"));
+            new Notice(tr("ui.sectionAllFilled"));
             return;
           }
           menu.showAtMouseEvent(ev);
         };
         this.hideRawSections(el, shown, ctx, file);
       }
-      /* Rohe Überschriften der Abschnitte ausblenden, die als Kasten erscheinen */
+      /* Hide raw section headings that appear as boxes */
       hideRawSections(el, titles, ctx, file) {
         if (!titles || !titles.length) return;
         const root = el.closest(".markdown-preview-view") || el.closest(".markdown-reading-view");
@@ -4558,9 +4945,9 @@ var require_plugin = __commonJS({
         walk(root);
       }
       parseSections(body) {
-        const map2 = /* @__PURE__ */ new Map();
-        for (const sec of scanSections(body)) map2.set(sec.title, sec.text);
-        return map2;
+        const map = /* @__PURE__ */ new Map();
+        for (const sec of scanSections(body)) map.set(sec.title, sec.text);
+        return map;
       }
       async readSection(name, title) {
         return this.store.readSection(name, title);
@@ -4576,16 +4963,16 @@ var require_plugin = __commonJS({
         const head = box.createDiv({ cls: "cg-section-head" });
         head.createEl("div", { cls: "cg-section-title", text: sectionLabel(sec) });
         const tools = head.createDiv({ cls: "cg-section-tools" });
-        const editBtn = iconButton2(tools, "pencil", tr2("ui.editSection"), null, "cg-icon-sm");
-        const delBtn = iconButton2(tools, "trash-2", tr2("ui.removeSection"), null, "cg-icon-sm");
+        const editBtn = iconButton(tools, "pencil", tr("ui.editSection"), null, "cg-icon-sm");
+        const delBtn = iconButton(tools, "trash-2", tr("ui.removeSection"), null, "cg-icon-sm");
         delBtn.onclick = () => {
           new ConfirmModal(
             this.app,
-            tr2("ui.sectionRemoveConfirm", { title: sectionLabel(sec) }),
-            "\xDCberschrift und Inhalt werden aus der Notiz gel\xF6scht.",
+            tr("ui.sectionRemoveConfirm", { title: sectionLabel(sec) }),
+            "Heading and content will be deleted from the note.",
             async () => {
               await this.removeSection(name, sectionHeading(sec));
-              new Notice(tr2("ui.sectionRemoved", { title: sectionLabel(sec) }));
+              new Notice(tr("ui.sectionRemoved", { title: sectionLabel(sec) }));
               this.renderContactCard(hostEl, name, ctx);
               this.refresh();
             }
@@ -4603,7 +4990,7 @@ var require_plugin = __commonJS({
             if (!entries.length) {
               listWrap.createEl("div", {
                 cls: "cg-chip-empty",
-                text: filter.length ? `Noch keine Eintr\xE4ge (${sec.filter}).` : tr2("ui.noEntries")
+                text: filter.length ? `No entries yet (${sec.filter}).` : tr("ui.noEntries")
               });
             }
             for (const e of entries) {
@@ -4614,7 +5001,7 @@ var require_plugin = __commonJS({
               if (e.typ) top.createEl("span", { cls: "cg-badge cg-badge-journal", text: e.typ });
               if (e.titel) top.createEl("span", { cls: "cg-journal-title", text: e.titel });
               const acts = top.createDiv({ cls: "cg-journal-acts" });
-              const ed = iconButton2(acts, "pencil", tr2("ui.editEntry"), () => new JournalEntryModal(
+              const ed = iconButton(acts, "pencil", tr("ui.editEntry"), () => new JournalEntryModal(
                 this.app,
                 this,
                 name,
@@ -4623,9 +5010,9 @@ var require_plugin = __commonJS({
                 entryIdx,
                 () => this.renderContactCard(hostEl, name, ctx)
               ).open());
-              const del = iconButton2(acts, "trash-2", tr2("ui.journalDelete"), () => new ConfirmModal(
+              const del = iconButton(acts, "trash-2", tr("ui.journalDelete"), () => new ConfirmModal(
                 this.app,
-                tr2("ui.journalDeleteConfirm"),
+                tr("ui.journalDeleteConfirm"),
                 `${e.date}${e.titel ? " \xB7 " + e.titel : ""}`,
                 async () => {
                   const current = parseJournal2(await this.readSection(name, sectionHeading(sec)));
@@ -4665,7 +5052,7 @@ var require_plugin = __commonJS({
               for (const l of legacy) box2.createEl("div", { cls: "cg-journal-line", text: `\u2022 ${l}` });
             }
             const addWrap2 = body.createDiv({ cls: "cg-bar" });
-            const addEntry = textIconButton(addWrap2, "plus", tr2("journal.add"), null);
+            const addEntry = textIconButton(addWrap2, "plus", tr("journal.add"), null);
             addEntry.onclick = () => new JournalEntryModal(
               this.app,
               this,
@@ -4678,7 +5065,7 @@ var require_plugin = __commonJS({
           } else if (sec.type === "gifts") {
             const gifts = parseGifts(text);
             const list = body.createDiv({ cls: "cg-gifts" });
-            if (!gifts.length) list.createEl("div", { cls: "cg-chip-empty", text: tr2("gifts.empty") });
+            if (!gifts.length) list.createEl("div", { cls: "cg-chip-empty", text: tr("gifts.empty") });
             const save = async (next) => {
               await this.writeSection(name, sectionHeading(sec), next.map(formatGift).join("\n\n"));
               this.renderContactCard(hostEl, name, ctx);
@@ -4700,25 +5087,25 @@ var require_plugin = __commonJS({
               if (gift.price) top.createEl("span", { cls: "cg-gift-price", text: gift.price });
               if (gift.description) main.createEl("div", { cls: "cg-gift-desc", text: gift.description });
               if (gift.link) {
-                const a = main.createEl("a", { cls: "cg-gift-link", text: tr2("gifts.open"), href: gift.link });
+                const a = main.createEl("a", { cls: "cg-gift-link", text: tr("gifts.open"), href: gift.link });
                 a.setAttribute("href", gift.link);
                 a.setAttribute("target", "_blank");
                 a.setAttribute("rel", "noopener");
               }
               const acts = row.createDiv({ cls: "cg-gift-acts" });
-              const ed = acts.createEl("button", { cls: "cg-icon-btn cg-icon-sm", attr: { title: tr2("gifts.edit") } });
+              const ed = acts.createEl("button", { cls: "cg-icon-btn cg-icon-sm", attr: { title: tr("gifts.edit") } });
               setButtonIcon(ed, "pencil");
               ed.onclick = () => new GiftModal(this.app, this, name, sec, gift, idx, () => this.renderContactCard(hostEl, name, ctx)).open();
-              const del = acts.createEl("button", { cls: "cg-icon-btn cg-icon-sm", attr: { title: tr2("gifts.delete") } });
+              const del = acts.createEl("button", { cls: "cg-icon-btn cg-icon-sm", attr: { title: tr("gifts.delete") } });
               setButtonIcon(del, "trash-2");
-              del.onclick = () => new ConfirmModal(this.app, tr2("gifts.deleteConfirm"), gift.title, async () => {
+              del.onclick = () => new ConfirmModal(this.app, tr("gifts.deleteConfirm"), gift.title, async () => {
                 const next = parseGifts(await this.readSection(name, sectionHeading(sec)));
                 next.splice(idx, 1);
                 await save(next);
               }).open();
             });
             const addWrap = body.createDiv({ cls: "cg-bar" });
-            const addBtn = textIconButton(addWrap, "plus", tr2("gifts.add"), null);
+            const addBtn = textIconButton(addWrap, "plus", tr("gifts.add"), null);
             addBtn.onclick = () => new GiftModal(
               this.app,
               this,
@@ -4733,7 +5120,7 @@ var require_plugin = __commonJS({
           } else if (sec.type === "address" || /^adress/i.test(sectionHeading(sec))) {
             this.renderAddress(body, text);
           } else if (!text.trim()) {
-            body.createEl("div", { cls: "cg-chip-empty", text: tr2("card.empty") });
+            body.createEl("div", { cls: "cg-chip-empty", text: tr("card.empty") });
           } else {
             MarkdownRenderer.renderMarkdown(text, body, file.path, this);
           }
@@ -4767,12 +5154,12 @@ var require_plugin = __commonJS({
       async renderAddress(parent, text) {
         const address = String(text || "").replace(/\n+/g, " ").trim();
         if (!address) {
-          parent.createEl("div", { cls: "cg-chip-empty", text: tr2("card.empty") });
+          parent.createEl("div", { cls: "cg-chip-empty", text: tr("card.empty") });
           return;
         }
         parent.createDiv({ cls: "cg-address-text", text: address });
         const box = parent.createDiv({ cls: "cg-map" });
-        box.setText(tr2("ui.mapLoading"));
+        box.setText(tr("ui.mapLoading"));
         try {
           const key = address.toLowerCase();
           this._geoCache = this._geoCache || /* @__PURE__ */ new Map();
@@ -4795,16 +5182,16 @@ var require_plugin = __commonJS({
           frame.setAttribute("loading", "lazy");
           box.setText("");
           box.appendChild(frame);
-          const link = box.createEl("a", { cls: "cg-map-link", text: tr2("ui.mapOpen") });
+          const link = box.createEl("a", { cls: "cg-map-link", text: tr("ui.mapOpen") });
           link.href = `https://www.openstreetmap.org/?mlat=${hit.lat}&mlon=${hit.lon}#map=17/${hit.lat}/${hit.lon}`;
         } catch (err) {
-          box.setText(tr2("ui.mapUnavailable"));
+          box.setText(tr("ui.mapUnavailable"));
         }
       }
       async openCompletion() {
         const plan = this.planCompletion();
         if (!plan.length) {
-          new Notice(tr2("ui.nothingDerivable"));
+          new Notice(tr("ui.nothingDerivable"));
           return;
         }
         new CompletionModal(this.app, this, plan).open();
@@ -4837,6 +5224,10 @@ var require_plugin = __commonJS({
       walk(rel, notes, center, depth, familyOnly) {
         return this.graph.walk(rel, notes, center, depth, familyOnly);
       }
+      /* Right-click menu on nodes and empty space; shared by view and code block */
+      attachGraphContextMenu(svgEl, ctx) {
+        return wireGraphContextMenu(this, svgEl, ctx);
+      }
       /* ---------------- SVG ---------------- */
       photoURI(name, notes) {
         const fm = notes[name] ? notes[name].fm : {};
@@ -4847,8 +5238,9 @@ var require_plugin = __commonJS({
           if (m) target = this.app.metadataCache.getFirstLinkpathDest(m[1].trim(), "");
         }
         if (!target) {
-          const guess = this.app.metadataCache.getFirstLinkpathDest(name + ".png", "");
-          target = guess || this.app.metadataCache.getFirstLinkpathDest(name + ".jpg", "");
+          const safeName = sanitizeFileName(name);
+          const guess = this.app.metadataCache.getFirstLinkpathDest(safeName + ".png", "");
+          target = guess || this.app.metadataCache.getFirstLinkpathDest(safeName + ".jpg", "");
         }
         if (!target) return null;
         try {
@@ -4861,11 +5253,11 @@ var require_plugin = __commonJS({
         const list = this.settings.relTypes || DEFAULT_REL_TYPES;
         return list.find((x) => x.field === field) || null;
       }
-      /* Rolle eines Knotens im Bild — auch für Tests ohne DOM */
-      roleFor(name, info, notes, center) {
+      /* Role of a node in the graph — also for tests without DOM */
+      roleFor(name, info, notes, center, primaryKind) {
         const isCenter = name === center;
         const isMe = name === this.settings.selfNote;
-        if (isCenter) return isMe ? tr2("roles.me") : "";
+        if (isCenter) return isMe ? tr("roles.me") : "";
         if (!info) return "";
         const key = (info.path || []).join(",");
         const g = String(notes[name] && notes[name].fm && notes[name].fm.gender || "").toLowerCase();
@@ -4874,33 +5266,34 @@ var require_plugin = __commonJS({
         if (key === "relation") {
           const own = clean(notes[name] && notes[name].fm && notes[name].fm.relation || "");
           const mine = clean(notes[center] && notes[center].fm && notes[center].fm.relation || "");
-          role = this.verhaeltnisLabel(own || mine, g) || role;
+          role = this.relationLabel(own || mine, g) || role;
         }
         if ((info.path || []).length === 1) {
-          const single = this.relLabel(info.path[0], g);
+          const kind = primaryKind || info.path[0];
+          const single = this.relLabel(kind, g);
           if (single) role = single;
         }
         if (notes[name] && notes[name].ghost) {
           const gk = ROLE_M[key] || ROLE_W[key] || ROLE[key] || "";
-          const gRole = gk ? this.relKeyLabel(gk, g) : (info.path || []).length === 1 ? this.relLabel(info.path[0], g) : "";
+          const gRole = gk ? this.relKeyLabel(gk, g) : (info.path || []).length === 1 ? this.relLabel(primaryKind || info.path[0], g) : "";
           role = gRole || this.relLabel("bekannte", g);
         } else if (!role) {
           role = this.pathRole(name, info, notes, g);
         }
         return role;
       }
-      /* Bezeichnung aus dem Pfad: direkt = Beziehung, indirekt = "Vater von Alex" */
+      /* Label from path: direct = relation, indirect = "Father of Alex" */
       pathRole(name, info, notes, gender) {
         const kinds = info.path || [];
         const last = kinds[kinds.length - 1];
         const g = String(gender || "").toLowerCase();
-        const neutral = this.relLabel("bekannte", g);
+        const neutral = this.relLabel("acquaintances", g);
         let word = "";
         if (last === "relation") {
           const v = notes[name] && notes[name].fm.relation || "";
-          word = this.verhaeltnisLabel(clean(v), g);
+          word = this.relationLabel(clean(v), g);
         } else if (last === "parent") {
-          word = this.relLabel("kinder", g);
+          word = this.relLabel("children", g);
         } else if (this.relType(last)) {
           word = this.relLabel(last, g);
         }
@@ -4908,19 +5301,19 @@ var require_plugin = __commonJS({
         if (kinds.length <= 1) return word;
         if (!info.parent) return word;
         const short = String(info.parent).split(" ")[0];
-        return tr2("ui.relation.via", { word, person: short });
+        return tr("ui.relation.via", { word, person: short });
       }
       relKeyLabel(key, gender) {
         const g = String(gender || "").toLowerCase();
         const form = g.startsWith("m") ? "m" : g.startsWith("w") || g.startsWith("f") ? "w" : "n";
-        return tr2(`relations.${key}.${form}`);
+        return tr(`relations.${key}.${form}`);
       }
       relLabel(field, gender) {
         const t2 = this.relType(field);
         if (!t2) return "";
         const g = String(gender || "").toLowerCase();
         const form = g.startsWith("m") ? "m" : g.startsWith("w") || g.startsWith("f") ? "w" : "n";
-        const loc = tr2(`relations.${t2.key}.${form}`);
+        const loc = tr(`relations.${t2.key}.${form}`);
         if (loc && loc !== `relations.${t2.key}.${form}`) return loc;
         return form === "m" ? t2.m || t2.n : form === "w" ? t2.w || t2.n : t2.n;
       }
@@ -4928,8 +5321,8 @@ var require_plugin = __commonJS({
         const t = this.relType(field);
         return t ? t.pl || t.n : field;
       }
-      /* verhaeltnis: neutral gespeichert, geschlechtsspezifisch angezeigt */
-      verhaeltnisLabel(value, gender) {
+      /* relation: stored neutrally, displayed gender-specific */
+      relationLabel(value, gender) {
         if (!value) return "";
         const rt = this.relType(String(value)) || relTypeByValue(value);
         if (!rt) return String(value);
@@ -4938,12 +5331,12 @@ var require_plugin = __commonJS({
         if (g.startsWith("w") || g.startsWith("f")) return rt.w || rt.n;
         return rt.n;
       }
-      kreisOf(name, notes) {
-        return this.graph.kreisOf(name, notes);
+      circleOf(name, notes) {
+        return this.graph.circleOf(name, notes);
       }
       attrValues(name, notes, field) {
         const fm = notes[name] && notes[name].fm || {};
-        if (field === "circle") return this.kreisOf(name, notes);
+        if (field === "circle") return this.circleOf(name, notes);
         if (field === "last_name") {
           const parts = String(name).trim().split(/\s+/);
           return parts.length ? [parts[parts.length - 1]] : [];
@@ -4953,7 +5346,7 @@ var require_plugin = __commonJS({
         const arr = Array.isArray(raw) ? raw : [raw];
         return arr.map((v) => clean(v)).filter(Boolean);
       }
-      /* Layout ohne Seiteneffekte: Positionen, Sektoren, Flächen */
+      /* Layout without side effects: positions, sectors, areas */
       computeLayout(center, notes, found, edges, opts) {
         const probe = sectorLayout({
           center,
@@ -4985,6 +5378,7 @@ var require_plugin = __commonJS({
           pos,
           wedge,
           sectorOf: probe.sectorOf,
+          primaryKind: probe.primaryKind,
           bounds: probe.bounds,
           sectorCounts: probe.counts,
           maxR,
@@ -4996,12 +5390,12 @@ var require_plugin = __commonJS({
       }
       svg(center, notes, found, edges, opts) {
         const L = this.computeLayout(center, notes, found, edges, opts);
-        const { W, H, cx, cy, pos, sectorOf, wedge } = L;
+        const { W, H, cx, cy, pos, sectorOf, wedge, primaryKind } = L;
         const maxR = L.maxR;
         const photos = L.photos;
         const mode = L.mode;
         const sel = L.sel;
-        const styleFor = (kind) => this.settings.types[kind === "parent" ? "eltern" : kind] || {};
+        const styleFor = (kind) => this.settings.types[settingsTypeKey(kind)] || {};
         const themed = this.settings.themeColors !== false;
         const colorOf = (kind) => {
           if (!themed) return styleFor(kind).color || "var(--text-faint)";
@@ -5056,9 +5450,9 @@ var require_plugin = __commonJS({
           let label;
           if (kind === "relation") {
             const v = notes[e.from] && notes[e.from].fm.relation || notes[e.to] && notes[e.to].fm.relation;
-            label = this.verhaeltnisLabel(clean(v || ""), "") || "Verh\xE4ltnis";
+            label = this.relationLabel(clean(v || ""), "") || "Relation";
           } else if (kind === "parent") {
-            label = this.relLabel("kinder", notes[e.to] && notes[e.to].fm.gender || "");
+            label = this.relLabel("children", notes[e.to] && notes[e.to].fm.gender || "");
           } else {
             const rt = this.relType(kind);
             const g2 = notes[e.to] && notes[e.to].fm.gender || "";
@@ -5077,7 +5471,13 @@ var require_plugin = __commonJS({
           const isMe = name === this.settings.selfNote;
           const info = found.get(name);
           if (!info) continue;
-          const role = this.roleFor(name, info, notes, center);
+          const role = this.roleFor(
+            name,
+            info,
+            notes,
+            center,
+            primaryKind ? primaryKind.get(name) : void 0
+          );
           const chain = [];
           let cur = name;
           while (cur) {
@@ -5100,14 +5500,14 @@ var require_plugin = __commonJS({
             if (uri) {
               const cid = "cgclip_" + name.replace(/[^A-Za-z0-9]/g, "_");
               defs.push(`<clipPath id="${cid}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/></clipPath>`);
-              out.push(`<image x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${r * 2}" height="${r * 2}" preserveAspectRatio="xMidYMid slice" href="${uri}" xlink:href="${uri}" clip-path="url(#${cid})"/>`);
+              out.push(`<image x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${r * 2}" height="${r * 2}" preserveAspectRatio="xMidYMid slice" href="${esc2(uri)}" xlink:href="${esc2(uri)}" clip-path="url(#${cid})"/>`);
               out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="none" stroke="${isCenter || isMe ? "var(--interactive-accent)" : "var(--background-modifier-border)"}" stroke-width="${isCenter || isMe ? 2.5 : 2}"/>`);
             }
             out.push(`<text x="${x.toFixed(1)}" y="${(y + r + 15).toFixed(1)}" fill="var(--text-normal)" font-size="12" font-weight="600" text-anchor="middle">${esc2(name)}</text>`);
             if (role) out.push(`<text x="${x.toFixed(1)}" y="${(y + r + 29).toFixed(1)}" fill="var(--text-muted)" font-size="10.5" text-anchor="middle">${esc2(role)}</text>`);
           } else {
             if (isCenter) {
-              out.push(`<text x="${x.toFixed(1)}" y="${(y - 34).toFixed(1)}" fill="var(--text-accent)" font-size="9.5" letter-spacing="1.2" font-weight="600" text-anchor="middle">ZENTRUM</text>`);
+              out.push(`<text x="${x.toFixed(1)}" y="${(y - 34).toFixed(1)}" fill="var(--text-accent)" font-size="9.5" letter-spacing="1.2" font-weight="600" text-anchor="middle">CENTER</text>`);
             }
             const w = Math.max(96, Math.min(190, 12 + 7.2 * Math.max(name.length, role.length)));
             const h = role ? 46 : 34;
@@ -5136,5 +5536,6 @@ var { ContactGraphView } = require_view();
 var { parseJournal, formatJournal, ghostFrontmatter } = require_markdown();
 var { esc } = require_util();
 var i18n = require_i18n();
+var { buildNodeMenu, buildEmptyMenu } = require_graphmenu();
 module.exports = ContactGraph;
-module.exports.__test = { parseJournal, formatJournal, esc, ghostFrontmatter, ContactGraphView, i18n };
+module.exports.__test = { parseJournal, formatJournal, esc, ghostFrontmatter, ContactGraphView, i18n, buildNodeMenu, buildEmptyMenu };

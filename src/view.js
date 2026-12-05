@@ -1,6 +1,7 @@
 const { ItemView, Notice, TFile } = require("obsidian");
-const { VIEW_TYPE, DEFAULT_REL_TYPES } = require("./constants");
-const { asList, attachZoom } = require("./util");
+const { VIEW_TYPE, DEFAULT_REL_TYPES, settingsTypeKey } = require("./constants");
+const { asList, attachZoom, iconButton } = require("./util");
+const { t: tr } = require("./i18n");
 const { ghostFrontmatter } = require("./markdown");
 const { PresetModal } = require("./modals");
 
@@ -11,7 +12,7 @@ class ContactGraphView extends ItemView {
   }
 
   getViewType() { return VIEW_TYPE; }
-  getDisplayText() { return "Beziehungsgraph"; }
+  getDisplayText() { return tr("ui.viewTitle"); }
   getIcon() { return "share-2"; }
 
   async onOpen() {
@@ -30,22 +31,22 @@ class ContactGraphView extends ItemView {
 
     const { notes, rel } = p.buildGraph();
     if (!notes[center]) {
-      container.createEl("p", { text: `Keine Kontaktnotiz für „${center}" gefunden.`, cls: "cg-hint" });
+      container.createEl("p", { text: `No contact note found for "${center}".`, cls: "cg-hint" });
       return;
     }
 
-    /* Kreis-Filter: Familie, Arbeit, Freunde … */
-    this.kreise = this.kreise || new Set();
-    const kreisCount = new Map();
+    /* Circle filter: family, work, friends … */
+    this.circles = this.circles || new Set();
+    const circleCount = new Map();
     for (const n of Object.keys(notes)) {
-      for (const k of p.kreisOf(n, notes)) kreisCount.set(k, (kreisCount.get(k) || 0) + 1);
+      for (const k of p.circleOf(n, notes)) circleCount.set(k, (circleCount.get(k) || 0) + 1);
     }
 
     let viewNotes = notes, viewRel = rel;
-    if (this.kreise.size) {
+    if (this.circles.size) {
       const allowed = new Set([center]);
       for (const n of Object.keys(notes)) {
-        if (p.kreisOf(n, notes).some((k) => this.kreise.has(k))) allowed.add(n);
+        if (p.circleOf(n, notes).some((k) => this.circles.has(k))) allowed.add(n);
       }
       viewNotes = {};
       for (const n of allowed) if (notes[n]) viewNotes[n] = notes[n];
@@ -66,9 +67,9 @@ class ContactGraphView extends ItemView {
     head.createEl("div", { text: center, cls: "cg-title" });
     const sub = head.createDiv({ cls: "cg-sub" });
     const ghostCount = [...found.keys()].filter((n) => notes[n] && notes[n].ghost).length;
-    sub.setText(`${found.size - 1 - ghostCount} Kontakte`
-      + (ghostCount ? ` · ${ghostCount} Platzhalter` : "")
-      + ` · Tiefe ${depth}`);
+    sub.setText(`${found.size - 1 - ghostCount} contacts`
+      + (ghostCount ? ` · ${ghostCount} placeholder(s)` : "")
+      + ` · Depth ${depth}`);
 
     /* Werkzeugleiste */
     const bar = container.createDiv({ cls: "cg-bar" });
@@ -77,12 +78,12 @@ class ContactGraphView extends ItemView {
       const b = bar.createEl("button", { text: label, cls: "cg-btn" + (d === depth ? " on" : "") });
       b.onclick = () => { this.depth = d; this.render(); };
     };
-    depthBtn("direkt", 1);
-    depthBtn("2. Grad", 2);
-    depthBtn("3. Grad", 3);
+    depthBtn("direct", 1);
+    depthBtn("2nd degree", 2);
+    depthBtn("3rd degree", 3);
 
     const toggle = bar.createEl("button", {
-      text: p.settings.showPhotos ? "Fotos" : "Namen",
+      text: p.settings.showPhotos ? "Photos" : "Names",
       cls: "cg-btn on",
     });
     toggle.onclick = async () => {
@@ -104,9 +105,9 @@ class ContactGraphView extends ItemView {
       };
     }
 
-    const saveBtn = bar.createEl("button", { text: "Preset speichern", cls: "cg-btn" });
+    const saveBtn = bar.createEl("button", { text: "Save preset", cls: "cg-btn" });
     saveBtn.onclick = () => {
-      new PresetModal(p.app, `Preset für ${center}`, async (name) => {
+      new PresetModal(p.app, `Preset for ${center}`, async (name) => {
         if (!name) return;
         const preset = {
           name,
@@ -119,24 +120,24 @@ class ContactGraphView extends ItemView {
         };
         p.settings.presets = (p.settings.presets || []).filter((x) => x.name !== name).concat([preset]);
         await p.saveData(p.settings);
-        new Notice(`Preset „${name}" gespeichert`);
+        new Notice(`Preset "${name}" saved`);
         this.render();
       }).open();
     };
 
     const reloadViewBtn = iconButton(bar, "refresh-cw", tr("ui.reloadCard"), null);
-    reloadViewBtn.setAttribute("aria-label", "Ansicht und Notizen neu laden");
+    reloadViewBtn.setAttribute("aria-label", "Reload view and notes");
     reloadViewBtn.onclick = () => p.refreshAll();
 
-    const saveBlockBtn = bar.createEl("button", { text: "In Notiz", cls: "cg-btn" });
-    saveBlockBtn.setAttribute("aria-label", "Konfiguration als Codeblock in die offene Notiz schreiben");
+    const saveBlockBtn = bar.createEl("button", { text: "To note", cls: "cg-btn" });
+    saveBlockBtn.setAttribute("aria-label", "Write configuration as code block into the open note");
     saveBlockBtn.onclick = async () => {
       const disabled = Object.entries(p.settings.types).filter(([, v]) => v.enabled === false).map(([k]) => k);
       const path = await p.saveConfigToNote(center, {
         depth, mode: this.mode || "relation", sel: [...(this.sel || [])],
         photos: p.settings.showPhotos, types: disabled,
       });
-      if (path) new Notice(`Konfiguration in ${path} geschrieben`);
+      if (path) new Notice(`Configuration written to ${path}`);
     };
 
     const pngBtn = bar.createEl("button", { text: "PNG", cls: "cg-btn" });
@@ -144,40 +145,40 @@ class ContactGraphView extends ItemView {
       pngBtn.setText("…");
       try {
         const file = await this.exportPNG(container.querySelector("svg"), center);
-        new Notice(`Gespeichert: ${file}`);
+        new Notice(`Saved: ${file}`);
       } catch (err) {
-        new Notice(`Export fehlgeschlagen: ${err.message}`);
+        new Notice(`Export failed: ${err.message}`);
       }
       pngBtn.setText("PNG");
     };
 
     if (center !== p.settings.selfNote) {
-      const back = bar.createEl("button", { text: "zu mir", cls: "cg-btn" });
+      const back = bar.createEl("button", { text: "to me", cls: "cg-btn" });
       back.onclick = () => {
-        const f = p.app.vault.getAbstractFileByPath(`${p.settings.folder}/${p.settings.selfNote}.md`);
+        const f = p.app.vault.getAbstractFileByPath(p.store.path(p.settings.selfNote));
         if (f instanceof TFile) p.app.workspace.getLeaf(false).openFile(f);
       };
     }
 
-    /* Kreis-Chips */
-    if (kreisCount.size > 1) {
-      const kreisBar = container.createDiv({ cls: "cg-bar cg-chips" });
-      const allBtn = kreisBar.createEl("button", {
-        text: "alle Kreise",
-        cls: "cg-btn" + (this.kreise.size === 0 ? " on" : ""),
+    /* Circle chips */
+    if (circleCount.size > 1) {
+      const circleBar = container.createDiv({ cls: "cg-bar cg-chips" });
+      const allBtn = circleBar.createEl("button", {
+        text: "all circles",
+        cls: "cg-btn" + (this.circles.size === 0 ? " on" : ""),
       });
-      allBtn.onclick = () => { this.kreise.clear(); this.render(); };
-      for (const [k, count] of [...kreisCount.entries()].sort((a, b) => b[1] - a[1])) {
-        const on = this.kreise.has(k);
-        const chip = kreisBar.createEl("button", { text: `${k} (${count})`, cls: "cg-btn" + (on ? " on" : "") });
+      allBtn.onclick = () => { this.circles.clear(); this.render(); };
+      for (const [k, count] of [...circleCount.entries()].sort((a, b) => b[1] - a[1])) {
+        const on = this.circles.has(k);
+        const chip = circleBar.createEl("button", { text: `${k} (${count})`, cls: "cg-btn" + (on ? " on" : "") });
         chip.onclick = () => {
-          if (this.kreise.has(k)) this.kreise.delete(k); else this.kreise.add(k);
+          if (this.circles.has(k)) this.circles.delete(k); else this.circles.add(k);
           this.render();
         };
       }
     }
 
-    /* Merkmalsumschaltung */
+    /* Attribute switch */
     this.mode = this.mode || "relation";
     this.sel = this.sel || new Set();
     const fields = String(p.settings.attrFields || "").split(",").map((x) => x.trim()).filter(Boolean);
@@ -190,7 +191,7 @@ class ContactGraphView extends ItemView {
       });
       b.onclick = () => { this.mode = key; this.sel.clear(); this.render(); };
     };
-    modeBtn("relation", "Beziehungsart");
+    modeBtn("relation", "Relation type");
     for (const f of fields) modeBtn(f, f.charAt(0).toUpperCase() + f.slice(1));
 
     /* Werte-Chips */
@@ -204,7 +205,7 @@ class ContactGraphView extends ItemView {
       if (values.size) {
         const chipBar = container.createDiv({ cls: "cg-bar cg-chips" });
         const all = chipBar.createEl("button", {
-          text: "alle",
+          text: "all",
           cls: "cg-btn" + (this.sel.size === 0 ? " on" : ""),
         });
         all.onclick = () => { this.sel.clear(); this.render(); };
@@ -218,13 +219,13 @@ class ContactGraphView extends ItemView {
         }
       } else {
         container.createEl("p", {
-          text: `Keine Werte im Feld „${this.mode}" — trag es im Frontmatter der Kontakte ein.`,
+          text: `No values in field "${this.mode}" — add it to the frontmatter of your contacts.`,
           cls: "cg-hint",
         });
       }
     }
 
-    /* Diagramm */
+    /* Diagram */
     const wrap = container.createDiv({ cls: "cg-canvas" });
     wrap.innerHTML = p.svg(center, notes, found, edges, {
       photos: p.settings.showPhotos,
@@ -233,7 +234,7 @@ class ContactGraphView extends ItemView {
       sel: this.sel,
     });
 
-    /* Interaktion */
+    /* Interaction */
     const svgEl = wrap.querySelector("svg");
     if (svgEl) {
       svgEl.addEventListener("click", (ev) => {
@@ -242,6 +243,7 @@ class ContactGraphView extends ItemView {
         this.pinnedCenter = null;
         this.render();
       });
+      p.attachGraphContextMenu(svgEl, { center, notes, found, edges });
       attachZoom(wrap, svgEl, p._zoomState || (p._zoomState = { z: 1 }));
       svgEl.querySelectorAll(".cg-node").forEach((node) => {
         const name = node.getAttribute("data-name");
@@ -258,7 +260,7 @@ class ContactGraphView extends ItemView {
         });
         node.addEventListener("dblclick", (ev) => {
           ev.preventDefault();
-          const f = p.app.vault.getAbstractFileByPath(`${p.settings.folder}/${name}.md`);
+          const f = p.app.vault.getAbstractFileByPath(p.store.path(name));
           if (f instanceof TFile) p.app.workspace.getLeaf(false).openFile(f);
         });
       });
@@ -267,13 +269,13 @@ class ContactGraphView extends ItemView {
 
 
 
-  /* ---------------- Beziehungen setzen ---------------- */
+  /* ---------------- Set relations ---------------- */
 
-  /* ---------------- Platzhalter ---------------- */
+  /* ---------------- Placeholders ---------------- */
 
   async createGhost(name, notes) {
     const p = this.plugin;
-    const path = `${p.settings.folder}/${name}.md`;
+    const path = p.store.path(name);
     const existing = p.app.vault.getAbstractFileByPath(path);
     if (existing) {
       p.app.workspace.getLeaf(false).openFile(existing);
@@ -294,10 +296,10 @@ class ContactGraphView extends ItemView {
     const content = ghostFrontmatter(name, source, field, source ? notes[source].fm : {}, today);
     try {
       const file = await p.app.vault.create(path, content);
-      new Notice(`Notiz „${name}" angelegt`);
+      new Notice(`Note "${name}" created`);
       p.app.workspace.getLeaf(false).openFile(file);
     } catch (err) {
-      new Notice(`Anlegen fehlgeschlagen: ${err.message}`);
+      new Notice(`Creation failed: ${err.message}`);
     }
   }
 
@@ -314,16 +316,17 @@ class ContactGraphView extends ItemView {
     p.settings.showPhotos = !!preset.photos;
     if (preset.types) {
       for (const [k, on] of Object.entries(preset.types)) {
-        if (p.settings.types[k]) p.settings.types[k].enabled = on;
+        const mapped = settingsTypeKey(k);
+        if (p.settings.types[mapped]) p.settings.types[mapped].enabled = on;
       }
     }
     p.saveData(p.settings);
     this.render();
-    new Notice(`Preset „${name}" angewendet`);
+    new Notice(`Preset "${name}" applied`);
   }
 
   async exportPNG(svgEl, center) {
-    if (!svgEl) throw new Error("kein Diagramm sichtbar");
+    if (!svgEl) throw new Error("no graph visible");
     const p = this.plugin;
     const clone = svgEl.cloneNode(true);
     clone.querySelectorAll(".cg-edge-label").forEach((t) => t.remove());
@@ -331,7 +334,7 @@ class ContactGraphView extends ItemView {
 
     const cs = getComputedStyle(document.body);
     let xml = new XMLSerializer().serializeToString(clone);
-    // jede verwendete Theme-Variable auflösen, sonst bleibt das PNG leer
+    // Resolve every used theme variable, otherwise the PNG stays blank
     const names = new Set([...xml.matchAll(/var\((--[a-z0-9-]+)\)/g)].map((m) => m[1]));
     for (const name of names) {
       const value = (cs.getPropertyValue(name) || "").trim() || "#888888";
@@ -346,7 +349,7 @@ class ContactGraphView extends ItemView {
     const img = new Image();
     await new Promise((resolve, reject) => {
       img.onload = resolve;
-      img.onerror = () => reject(new Error("SVG konnte nicht gerendert werden"));
+      img.onerror = () => reject(new Error("SVG could not be rendered"));
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
     });
 
@@ -354,12 +357,12 @@ class ContactGraphView extends ItemView {
     canvas.width = W * scale;
     canvas.height = H * scale;
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle = map["--background-primary"];
+    ctx.fillStyle = (cs.getPropertyValue("--background-primary") || "").trim() || "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!blob) throw new Error("Canvas lieferte kein Bild");
+    if (!blob) throw new Error("Canvas produced no image");
     const buf = await blob.arrayBuffer();
 
     const dir = (p.settings.exportFolder || "30_Resources/34_Assets/Beziehungen").replace(/\/+$/, "");
@@ -380,7 +383,7 @@ class ContactGraphView extends ItemView {
 
   renderCentered(name) {
     const p = this.plugin;
-    const f = p.app.vault.getAbstractFileByPath(`${p.settings.folder}/${name}.md`);
+    const f = p.app.vault.getAbstractFileByPath(p.store.path(name));
     if (f instanceof TFile) p.app.workspace.getLeaf(false).openFile(f);
   }
 
@@ -410,7 +413,7 @@ class ContactGraphView extends ItemView {
       t.setAttribute("text-anchor", "middle");
       let label = e.getAttribute("data-label") || "";
       if (e.getAttribute("data-kind") === "parent") {
-        label = path[step] === a ? "Kind" : "Elternteil";
+        label = path[step] === a ? "Child" : "Parent";
       }
       t.textContent = label;
       svgEl.appendChild(t);

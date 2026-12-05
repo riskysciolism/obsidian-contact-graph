@@ -1,6 +1,6 @@
-const { clean } = require("./util");
+const { clean, sanitizeFileName } = require("./util");
 const { LEGACY_FIELDS, DEFAULT_SECTIONS, sectionHeading, canonicalHeading } = require("./constants");
-const { scanSections } = require("./markdown");
+const { scanSections, readFrontmatter } = require("./markdown");
 
 class ContactStore {
   constructor(app, getSettings, resolveType) {
@@ -12,7 +12,7 @@ class ContactStore {
   get settings() { return this.getSettings() || {}; }
   get folder() { return this.settings.folder || "20_Areas/24_Contacts"; }
 
-  path(name) { return `${this.folder}/${name}.md`; }
+  path(name) { return `${this.folder}/${sanitizeFileName(name)}.md`; }
   file(name) { return this.app.vault.getAbstractFileByPath(this.path(name)); }
   exists(name) { return !!this.file(name); }
 
@@ -25,7 +25,7 @@ class ContactStore {
     const file = this.file(name);
     if (!file) return false;
     await this.app.fileManager.processFrontMatter(file, (fm) => {
-      /* Altfelder (deutsch) auf englische Schlüssel heben und danach entfernen */
+      /* Lift old (German) fields to English keys, then remove them */
       const migrated = [];
       for (const [oldKey, newKey] of Object.entries(LEGACY_FIELDS)) {
         if (fm[newKey] === undefined && fm[oldKey] !== undefined) {
@@ -40,7 +40,7 @@ class ContactStore {
     return true;
   }
 
-  /* Beziehung in beide Richtungen eintragen */
+  /* Add a relation in both directions */
   async addRelation(source, field, target) {
     const type = this.resolveType(field);
     const inverse = type && type.inverse ? type.inverse : field;
@@ -62,7 +62,25 @@ class ContactStore {
     return ok1 || ok2;
   }
 
-  /* Verhältnis und Kreis nachziehen, wenn sie leer sind */
+  /* Remove a relation on both sides (missing target files are ignored) */
+  async removeRelation(source, field, target) {
+    const type = this.resolveType(field);
+    const inverse = type && type.inverse ? type.inverse : field;
+    const strip = async (a, f, b) => this.patchFrontmatter(a, (fm) => {
+      if (fm[f] === undefined) return;
+      const cur = fm[f];
+      const flat = Array.isArray(cur) ? cur.flat(Infinity)
+        : (cur === null || cur === "" ? [] : [cur]);
+      const arr = flat.map((x) => String(x));
+      const next = arr.filter((x) => clean(x) !== b);
+      if (next.length) fm[f] = next; else delete fm[f];
+    });
+    const ok1 = await strip(source, field, target);
+    const ok2 = await strip(target, inverse, source);
+    return ok1 || ok2;
+  }
+
+  /* Fill in relation and circle when empty */
   async applyAutoMeta(target, field) {
     if (!target || target === this.settings.selfNote) return false;
     const rt = this.resolveType(field);
@@ -73,15 +91,15 @@ class ContactStore {
     });
   }
 
-  /* Namen zerlegen: Vorname, weitere Namen, Nachname */
+  /* Split a full name: first name, middle names, last name */
   splitName(full) {
     const parts = String(full || "").trim().split(/\s+/).filter(Boolean);
-    if (parts.length === 0) return { vorname: "", weitere: "", nachname: "" };
-    if (parts.length === 1) return { vorname: parts[0], weitere: "", nachname: "" };
+    if (parts.length === 0) return { firstName: "", middleNames: "", lastName: "" };
+    if (parts.length === 1) return { firstName: parts[0], middleNames: "", lastName: "" };
     return {
-      vorname: parts[0],
-      weitere: parts.slice(1, -1).join(" "),
-      nachname: parts[parts.length - 1],
+      firstName: parts[0],
+      middleNames: parts.slice(1, -1).join(" "),
+      lastName: parts[parts.length - 1],
     };
   }
 
@@ -92,10 +110,10 @@ class ContactStore {
     const hasSuffix = /\([^)]*\)\s*$/.test(cleanName);
     const clashes = hasSuffix ? [] : this.findByName(cleanName).filter((n) => n !== cleanName);
     if (clashes.length && !allowSame) return false;
-    const { vorname, weitere, nachname } = this.splitName(cleanName);
+    const { firstName, middleNames, lastName } = this.splitName(cleanName);
     const today = new Date().toISOString().slice(0, 10);
-    const fm = { type: "contact", created: today, updated: today, first_name: vorname, last_name: nachname };
-    if (weitere) fm.aliases = weitere;
+    const fm = { type: "contact", created: today, updated: today, first_name: firstName, last_name: lastName };
+    if (middleNames) fm.aliases = middleNames;
     const body = "---\n" + Object.entries(fm).map(([k, v]) => `${k}: ${v}`).join("\n")
       + "\n---\n\n```contact-card\n```\n";
     await this.app.vault.create(this.path(cleanName), body);
@@ -105,7 +123,8 @@ class ContactStore {
   async setImage(name, file) {
     const ext = (String(file.name || "").split(".").pop() || "png").toLowerCase();
     const dir = `${this.folder}/Anhänge`;
-    const target = `${dir}/${name}.${ext}`;
+    const safeName = sanitizeFileName(name);
+    const target = `${dir}/${safeName}.${ext}`;
     const buf = await file.arrayBuffer();
     const adapter = this.app.vault.adapter;
     if (adapter && typeof adapter.exists === "function" && !(await adapter.exists(dir))) {
@@ -115,7 +134,7 @@ class ContactStore {
     if (existing) await this.app.vault.modifyBinary(existing, buf);
     else await this.app.vault.createBinary(target, buf);
     return this.patchFrontmatter(name, (fm) => {
-      fm.image = `[[${name}.${ext}]]`;
+      fm.image = `[[${safeName}.${ext}]]`;
       if (!fm.image_position) fm.image_position = "50% 50%";
       if (fm.image_scale === undefined) fm.image_scale = 1;
       delete fm.image_embedded;
@@ -123,7 +142,7 @@ class ContactStore {
   }
 
 
-  /* Alte oder doppelte Abschnittsüberschriften auf die technische Form bringen */
+  /* Normalize old or duplicate section headings to the technical form */
   async migrateSections(name) {
     const file = this.file(name);
     if (!file) return false;
@@ -137,7 +156,7 @@ class ContactStore {
         return known ? known.heading : title;
       };
 
-      /* Blöcke einsammeln */
+      /* Collect blocks */
       const blocks = [];
       let current = null;
       for (const line of lines) {
@@ -153,7 +172,7 @@ class ContactStore {
       }
       if (current) blocks.push(current);
 
-      /* zusammenführen und umbenennen */
+      /* merge and rename */
       const merged = new Map();
       const out = [];
       for (const block of blocks) {
@@ -193,7 +212,7 @@ class ContactStore {
     try { return readFrontmatter(await this.app.vault.read(file)); } catch (e) { return {}; }
   }
 
-  /* Kontakte mit gleichem Vor- und Nachnamen */
+  /* Contacts with the same first and last name */
   findByName(fullName) {
     const norm = (v) => String(v || "").trim().toLowerCase();
     const target = String(fullName || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
@@ -212,7 +231,7 @@ class ContactStore {
     return hits.sort();
   }
 
-  /* ---------- Abschnitte ---------- */
+  /* ---------- Sections ---------- */
   async readSection(name, title) {
     await this.migrateSections(name);
     title = canonicalHeading(title);
@@ -258,7 +277,7 @@ class ContactStore {
     return true;
   }
 
-  /* ---------- Vervollständigung anwenden ---------- */
+  /* ---------- Apply completion ---------- */
   async applyCompletion(plan) {
     const byNote = new Map();
     for (const item of plan) {
@@ -283,7 +302,7 @@ class ContactStore {
             fm[item.field] = arr;
           } else if (item.kind === "image") {
             if (!fm[item.field]) { fm[item.field] = item.value; added++; }
-          } else if (item.kind === "kreis") {
+          } else if (item.kind === "circle") {
             if (!fm.circle) { fm.circle = item.value; added++; }
           } else if (item.kind === "name") {
             if (item.field === "aliases") {

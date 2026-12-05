@@ -8,7 +8,14 @@ const asList = (v) => {
   return arr.map(clean).filter(Boolean);
 };
 
-/* Frontmatter für einen Platzhalter, der angelegt wird */
+/* Make file names safe: no path separators or reserved characters */
+function sanitizeFileName(name) {
+  let s = String(name || "").replace(/[\\/:*?"<>|]/g, "-").trim();
+  if (s === "." || s === "..") s = "-";
+  return s;
+}
+
+/* Frontmatter for a placeholder that is being created */
 
 function attachGraphHover(svgEl) {
   const clear = () => {
@@ -49,7 +56,7 @@ function attachGraphHover(svgEl) {
         t.setAttribute("y", ((y1 + y2) / 2 - 5).toFixed(1));
         t.setAttribute("text-anchor", "middle");
         let label = e.getAttribute("data-label") || "";
-        if (e.getAttribute("data-kind") === "parent") label = path[step] === a ? "Kind" : "Elternteil";
+        if (e.getAttribute("data-kind") === "parent") label = path[step] === a ? "Child" : "Parent";
         t.textContent = label;
         svgEl.appendChild(t);
       });
@@ -60,7 +67,7 @@ function attachGraphHover(svgEl) {
 
 
 
-/* ---------------- Sektor-Layout ---------------- */
+/* ---------------- Sector layout ---------------- */
 
 function attachZoom(container, svgEl, state) {
   const vb = svgEl.viewBox && svgEl.viewBox.baseVal;
@@ -74,10 +81,10 @@ function attachZoom(container, svgEl, state) {
   const bar = host.createDiv({ cls: "cg-zoom" });
   const out = bar.createEl("button", { text: "−", cls: "cg-zoom-btn", attr: { title: "kleiner" } });
   const label = bar.createEl("span", { cls: "cg-zoom-label" });
-  const inp = bar.createEl("button", { text: "＋", cls: "cg-zoom-btn", attr: { title: "größer" } });
-  const reset = bar.createEl("button", { text: "⟲", cls: "cg-zoom-btn", attr: { title: "Standardgröße und Mitte" } });
+  const inp = bar.createEl("button", { text: "＋", cls: "cg-zoom-btn", attr: { title: "Zoom in" } });
+  const reset = bar.createEl("button", { text: "⟲", cls: "cg-zoom-btn", attr: { title: "Reset size and center" } });
 
-  /* Mitte der Zeichenfläche in die Mitte des Sichtfensters holen */
+  /* Move the center of the canvas into the center of the viewport */
   const centerView = () => {
     const maxX = container.scrollWidth - container.clientWidth;
     const maxY = container.scrollHeight - container.clientHeight;
@@ -85,7 +92,7 @@ function attachZoom(container, svgEl, state) {
     container.scrollTop = maxY > 0 ? Math.round(maxY / 2) : 0;
   };
 
-  /* Eingebettet startet der Graph in Spaltenbreite, in der Seitenleiste in Originalgröße */
+  /* Embedded graphs start at column width, in the sidebar at original size */
   const base = () => {
     if (container.classList.contains("cg-embed")) {
       const w = container.clientWidth || W;
@@ -176,7 +183,7 @@ function hull(points) {
   return lower.concat(upper);
 }
 
-/* weiche, geschlossene Form um eine Punktmenge */
+/* soft, closed shape around a set of points */
 
 function blobPath(points, pad) {
   if (!points.length) return "";
@@ -206,20 +213,20 @@ function blobPath(points, pad) {
   return d + " Z";
 }
 
-/* Gelee-Blobs: ein Feld um die Mitglieder, Kontur bei Schwelle T.
-   Ergibt eine oder mehrere weiche Flächen, die sich um fremde Knoten
-   herumziehen und nur getrennt werden, wenn kein Feld mehr übrig bleibt. */
-/* Gelee-Blobs aus einem Skelett:
-   Die Mitglieder werden über einen minimalen Spannbaum verbunden, das Band darum
-   ist die Fläche. Fremde Knoten werden ausgestanzt — die Fläche weicht ihnen aus. */
+/* Jelly blobs: a field around the members, contour at threshold T.
+   Produces one or more soft areas that wrap around foreign nodes
+   and only split when no field remains. */
+/* Jelly blobs from a skeleton:
+   Members are connected by a minimum spanning tree, the band around it
+   is the area. Foreign nodes are punched out — the area bends around them. */
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* ------------------------------------------------------------------ */
 
-module.exports = { iconButton, setButtonIcon, textIconButton, clean, asList, esc, hull, blobPath, attachGraphHover, attachZoom };
+module.exports = { iconButton, setButtonIcon, textIconButton, clean, asList, sanitizeFileName, esc, hull, blobPath, attachGraphHover, attachZoom };
 
-/* Flacher Icon-Knopf (Lucide über Obsidian) */
+/* Flat icon button (Lucide via Obsidian) */
 function iconButton(parent, icon, title, onClick, cls) {
   const btn = parent.createEl("button", {
     cls: `cg-icon-btn ${cls || ""}`.trim(),
@@ -231,7 +238,7 @@ function iconButton(parent, icon, title, onClick, cls) {
   return btn;
 }
 
-/* Icon eines bestehenden Knopfes tauschen */
+/* Swap the icon of an existing button */
 function setButtonIcon(btn, icon, title) {
   btn.empty();
   btn.dataset.icon = icon;
@@ -240,7 +247,7 @@ function setButtonIcon(btn, icon, title) {
   return btn;
 }
 
-/* Flacher Knopf mit Icon und Beschriftung */
+/* Flat button with icon and label */
 function textIconButton(parent, icon, label, onClick, cls) {
   const btn = parent.createEl("button", { cls: `cg-btn cg-text-btn ${cls || ""}`.trim(), attr: { type: "button" } });
   const ico = btn.createSpan({ cls: "cg-btn-ico" });

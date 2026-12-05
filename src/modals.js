@@ -1,6 +1,6 @@
 const { t: tr } = require("./i18n");
 const { Notice, Modal, MarkdownRenderer } = require("obsidian");
-const { DEFAULT_REL_TYPES, DEFAULT_SECTIONS, SECTORS, kreisDefaultValues, FIELD_LABEL, sectionHeading, sectionLabel, groupLabel } = require("./constants");
+const { DEFAULT_REL_TYPES, DEFAULT_SECTIONS, SECTORS, circleDefaultValues, settingsTypeKey, sectionHeading, sectionLabel, groupLabel } = require("./constants");
 const { clean, asList, iconButton, setButtonIcon, textIconButton } = require("./util");
 const { parseJournal, formatJournal, parseGifts, formatGift } = require("./markdown");
 
@@ -48,7 +48,7 @@ class ImageModal extends Modal {
     };
     paint();
 
-    /* Zeiger-Ereignisse: Maus, Stift und Finger gleich behandelt */
+    /* Pointer events: mouse, pen and finger are treated the same */
     const pointers = new Map();
     let drag = null;
     let pinch = null;
@@ -113,7 +113,7 @@ class ImageModal extends Modal {
     crop.onpointercancel = release;
     crop.onpointerleave = (ev) => { if (!crop.hasPointerCapture || !crop.hasPointerCapture(ev.pointerId)) release(ev); };
 
-    /* Zoom per Mausrad und Schieber */
+    /* Zoom via mouse wheel and slider */
     crop.onwheel = (ev) => {
       if (ev.preventDefault) ev.preventDefault();
       this.scale = clamp(this.scale + (ev.deltaY < 0 ? 0.1 : -0.1), 1, 3);
@@ -173,7 +173,7 @@ class ImageModal extends Modal {
   }
 
   async readFm() {
-    const file = this.plugin.app.vault.getAbstractFileByPath(`${this.plugin.settings.folder}/${this.name}.md`);
+    const file = this.plugin.app.vault.getAbstractFileByPath(this.plugin.store.path(this.name));
     if (!file) return {};
     const cache = this.plugin.app.metadataCache.getFileCache(file);
     return (cache && cache.frontmatter) || {};
@@ -401,7 +401,7 @@ class PresetModal extends Modal {
 /* ------------------------------------------------------------------ */
 
 
-/* Beziehungskatalog: neutrale Grundform, m/w für die Anzeige */
+/* Relation catalogue: neutral base form, m/w/f for display */
 
 class CompletionModal extends Modal {
   constructor(app, plugin, plan) {
@@ -415,11 +415,12 @@ class CompletionModal extends Modal {
     contentEl.createEl("h3", { text: tr("ui.commandCompleteContacts") });
 
     const sections = [
-      { kind: "relation", title: "Beziehungen" },
-      { kind: "kreis", title: "Kreise" },
+      { kind: "relation", title: tr("field.relation") },
+      { kind: "circle", title: tr("field.circle") },
       { kind: "image", title: "Profilbilder" },
       { kind: "name", title: tr("ui.groupNames") },
       { kind: "duplicate_name", title: tr("ui.groupDuplicates") },
+      { kind: "conflict", title: tr("ui.groupConflicts") },
     ];
 
     const byNote = new Map();
@@ -431,9 +432,9 @@ class CompletionModal extends Modal {
     }
     contentEl.createEl("p", {
       cls: "setting-item-description",
-      text: `${appliable} Ergänzungen in ${byNote.size} Notizen`
-        + (warnings ? ` · ${warnings} Hinweise ohne Änderung` : "")
-        + ". Es wird nur hinzugefügt, nichts entfernt.",
+      text: tr("ui.completionSummary", { additions: appliable, notes: byNote.size })
+        + (warnings ? tr("ui.completionWarnings", { count: warnings }) : "")
+        + tr("ui.completionOnlyAdds"),
     });
 
     this.boxes = [];
@@ -447,11 +448,11 @@ class CompletionModal extends Modal {
       list.createEl("h4", { text: title, cls: "cg-plan-head" });
       for (const [name, items] of entries) {
         const row = list.createDiv({ cls: "cg-plan-row" });
-        const fixable = items.filter((i) => i.action !== "missing");
+        const fixable = items.filter((i) => i.action !== "missing" && i.action !== "warn");
         let cb = null;
         if (fixable.length) {
           cb = row.createEl("input", { type: "checkbox" });
-          cb.checked = kind !== "name";   // Namensfelder betreffen alle Notizen: erst auf Klick
+          cb.checked = kind !== "name";   // name fields affect all notes: only on click
           cb.dataset.name = name;
           this.boxes.push(cb);
         } else {
@@ -461,13 +462,18 @@ class CompletionModal extends Modal {
         text.createEl("strong", { text: name });
         for (const item of items) {
           if (item.kind === "relation") {
-            text.createEl("div", { cls: "cg-plan-item", text: `${FIELD_LABEL[item.field] || item.field} + ${item.add.join(", ")}` });
+            text.createEl("div", { cls: "cg-plan-item", text: `${this.plugin.relPlural(item.field)} + ${item.add.join(", ")}` });
           } else if (item.kind === "image") {
             text.createEl("div", {
               cls: item.action === "missing" ? "cg-plan-item cg-warn-text" : "cg-plan-item",
               text: item.action === "missing"
                 ? `Bild fehlt: ${item.value}`
                 : `Bild setzen: ${item.value}`,
+            });
+          } else if (item.kind === "conflict") {
+            text.createEl("div", {
+              cls: "cg-plan-item cg-warn-text",
+              text: tr("ui.conflictHint", { other: item.other, groups: (item.groups || []).map(groupLabel).join(", ") }),
             });
           } else {
             text.createEl("div", { cls: "cg-plan-item", text: `${item.field} = ${item.value}` });
@@ -476,21 +482,21 @@ class CompletionModal extends Modal {
       }
     }
 
-    /* Fußzeile */
+    /* Footer */
     const bar = contentEl.createDiv({ cls: "cg-bar" });
     const all = bar.createEl("button", { text: "alle / keine", cls: "cg-btn" });
     all.onclick = () => {
       const anyOff = this.boxes.some((b) => !b.checked);
       this.boxes.forEach((b) => { b.checked = anyOff; });
     };
-    const ok = bar.createEl("button", { text: "Übernehmen", cls: "cg-btn on" });
+    const ok = bar.createEl("button", { text: tr("ui.apply"), cls: "cg-btn on" });
     ok.onclick = async () => {
       const chosen = new Set(this.boxes.filter((b) => b.checked).map((b) => b.dataset.name));
       const plan = this.plan.filter((p) => chosen.has(p.name));
       ok.setText("…");
       const res = await this.plugin.applyCompletion(plan);
       this.close();
-      new Notice(`Fertig: ${res.added} Einträge in ${res.changed} Notizen ergänzt.`);
+      new Notice(tr("ui.completionDone", { added: res.added, changed: res.changed }));
       this.plugin.refreshAll();
     };
     const cancel = bar.createEl("button", { text: tr("ui.cancel"), cls: "cg-btn" });
@@ -526,7 +532,7 @@ class ContactModal extends Modal {
   }
 
   filePath(name) {
-    return `${this.plugin.settings.folder}/${name}.md`;
+    return this.plugin.store.path(name);
   }
 
   async load() {
@@ -619,18 +625,18 @@ class ContactModal extends Modal {
     const dlf = el.createEl("datalist", { attr: { id: "cg-dl-files" } });
     for (const f of files) dlf.createEl("option", { value: f.name });
 
-    const verh = new Set();
-    const kreise = new Set();
+    const relations = new Set();
+    const circles = new Set();
     const allNotes = this.plugin.contacts();
     for (const n of Object.keys(allNotes)) {
       const f2 = allNotes[n].fm || {};
-      if (f2.relation) verh.add(clean(f2.relation));
-      if (f2.circle) kreise.add(clean(f2.circle));
+      if (f2.relation) relations.add(clean(f2.relation));
+      if (f2.circle) circles.add(clean(f2.circle));
     }
-    const dlv = el.createEl("datalist", { attr: { id: "cg-dl-verh" } });
-    for (const v of [...verh].sort()) dlv.createEl("option", { value: v });
-    const dlk = el.createEl("datalist", { attr: { id: "cg-dl-kreis" } });
-    for (const v of [...kreisDefaultValues(), ...kreise].sort()) dlk.createEl("option", { value: v });
+    const dlv = el.createEl("datalist", { attr: { id: "cg-dl-relation" } });
+    for (const v of [...relations].sort()) dlv.createEl("option", { value: v });
+    const dlk = el.createEl("datalist", { attr: { id: "cg-dl-circle" } });
+    for (const v of [...circleDefaultValues(), ...circles].sort()) dlk.createEl("option", { value: v });
 
     const scroll = el.createDiv({ cls: "cg-form" });
 
@@ -638,7 +644,8 @@ class ContactModal extends Modal {
       const row = scroll.createDiv({ cls: "cg-form-row" });
       row.createEl("label", { text: "Name (Dateiname)", cls: "cg-form-label" });
       const input = row.createEl("input", { type: "text", cls: "cg-form-input" });
-      input.placeholder = "Vorname Nachname";
+      input.placeholder = "First name Last name";
+      input.value = this.name;
       input.oninput = () => { this.name = input.value.trim(); };
     }
 
@@ -657,7 +664,7 @@ class ContactModal extends Modal {
 
     this.dateRow(scroll, tr("field.birthday"), "birthday");
     this.selectRow(scroll, tr("field.gender"), "gender", [["", "—"], ["m", tr("gender.male")], ["w", tr("gender.female")]]);
-    this.textRow(scroll, tr("field.image"), "image", "Datei in Anhänge/", "cg-dl-files");
+    this.textRow(scroll, tr("field.image"), "image", "File in Anhänge/", "cg-dl-files");
 
     scroll.createEl("h4", { text: tr("ui.contactSection"), cls: "cg-form-head" });
     this.textRow(scroll, tr("field.email"), "email");
@@ -668,13 +675,13 @@ class ContactModal extends Modal {
     this.textRow(scroll, tr("field.position"), "position");
 
     scroll.createEl("h4", { text: tr("ui.grouping"), cls: "cg-form-head" });
-    this.textRow(scroll, tr("field.circle"), "circle", "Familie, Arbeit, Freunde …", "cg-dl-kreis");
-    const verhOpts = [["", "—"]].concat((this.plugin.settings.relTypes || DEFAULT_REL_TYPES)
-      .filter((rt) => rt.field !== "kinder" && rt.field !== "eltern" && rt.field !== "geschwister")
+    this.textRow(scroll, tr("field.circle"), "circle", "Family, Work, Friends …", "cg-dl-circle");
+    const relationOpts = [["", "—"]].concat((this.plugin.settings.relTypes || DEFAULT_REL_TYPES)
+      .filter((rt) => rt.field !== "children" && rt.field !== "parents" && rt.field !== "siblings")
       .map((rt) => [rt.n, rt.n]));
-    const curVerh = clean(this.fm.relation || "");
-    if (curVerh && !verhOpts.some(([v]) => v === curVerh)) verhOpts.push([curVerh, `${curVerh} (alt)`]);
-    this.selectRow(scroll, tr("ui.fieldRelation"), "relation", verhOpts);
+    const currentRelation = clean(this.fm.relation || "");
+    if (currentRelation && !relationOpts.some(([v]) => v === currentRelation)) relationOpts.push([currentRelation, `${currentRelation} (old)`]);
+    this.selectRow(scroll, tr("ui.fieldRelation"), "relation", relationOpts);
     this.dateRow(scroll, tr("field.met"), "met");
     this.dateRow(scroll, tr("field.lastContact"), "last_contact");
 
@@ -682,7 +689,7 @@ class ContactModal extends Modal {
     const typesAll = (this.plugin.settings.relTypes || DEFAULT_REL_TYPES);
     const filled = typesAll.filter((rt) => (this.relations[rt.field] || []).length);
     if (!filled.length) {
-      scroll.createEl("div", { cls: "cg-chip-empty", text: "Noch keine Beziehungen." });
+      scroll.createEl("div", { cls: "cg-chip-empty", text: tr("card.none") });
     }
     for (const rt of filled) {
       this.relationBlock(scroll, rt.field, this.plugin.relPlural(rt.field));
@@ -715,7 +722,7 @@ class ContactModal extends Modal {
       }
     };
 
-    /* Fußzeile */
+    /* Footer */
     const bar = el.createDiv({ cls: "cg-bar" });
     const ok = bar.createEl("button", { text: tr("ui.save"), cls: "cg-btn on" });
     ok.onclick = () => this.save();
@@ -738,7 +745,7 @@ class ContactModal extends Modal {
     const plan = this.plugin.planCompletion().filter((p) => p.name === this.name && p.action !== "missing");
     if (!plan.length) { new Notice(tr("ui.nothingToAdd")); return; }
     const res = await this.plugin.applyCompletion(plan);
-    new Notice(`${res.added} Einträge ergänzt.`);
+    new Notice(tr("ui.entriesAdded", { count: res.added }));
     await this.load();
     this.render();
     this.plugin.refreshAll();
@@ -777,20 +784,20 @@ class ContactModal extends Modal {
         set(k, this.values[k]);
       }
       set("gender", this.values.gender || "");
-      if (!this.values.vorname && !this.values.nachname) {
+      if (!this.values.first_name && !this.values.last_name) {
         const parts = this.plugin.splitName(this.name);
-        if (parts.vorname) fm.first_name = parts.vorname;
-        if (parts.nachname) fm.last_name = parts.nachname;
-        if (parts.weitere) fm.aliases = parts.weitere;
+        if (parts.firstName) fm.first_name = parts.firstName;
+        if (parts.lastName) fm.last_name = parts.lastName;
+        if (parts.middleNames) fm.aliases = parts.middleNames;
       }
       if (!fm.type) fm.type = "contact";
 
       if (!fm.created) fm.created = today;
       fm.updated = today;
 
-      /* Bild und Ausschnitt werden im eigenen Dialog gepflegt */
+      /* Image and crop are maintained in their own dialog */
 
-      /* Beziehungen zusammenführen: nichts verlieren, was im Dialog nicht zu sehen war */
+      /* Merge relations: don't lose anything not visible in the dialog */
       for (const rt of (this.plugin.settings.relTypes || DEFAULT_REL_TYPES)) {
         const field = rt.field;
         const removed = this.removed[field] || new Set();
@@ -803,7 +810,10 @@ class ContactModal extends Modal {
         if (list.length) fm[field] = list; else delete fm[field];
       }
     });
-    new Notice(`Gespeichert: ${this.name}`);
+    await this.plugin.syncRelations(this.name);
+    const conflicts = this.plugin.conflictsFor(this.name);
+    if (conflicts.length) new Notice(tr("ui.syncConflict", { count: conflicts.length }));
+    new Notice(tr("ui.saved", { name: this.name }));
     this.close();
     this.plugin.refreshAll();
   }
@@ -885,8 +895,8 @@ class BulkModal extends Modal {
     const notes = this.plugin.contacts();
     this.rows = Object.keys(notes).sort().map((name) => ({
       name,
-      verhaeltnis: clean((notes[name].fm || {}).relation || ""),
-      kreis: clean((notes[name].fm || {}).circle || ""),
+      relation: clean((notes[name].fm || {}).relation || ""),
+      circle: clean((notes[name].fm || {}).circle || ""),
     }));
 
     const bar = el.createDiv({ cls: "cg-bar" });
@@ -909,9 +919,9 @@ class BulkModal extends Modal {
         };
         const txt = line.createDiv({ cls: "cg-plan-text" });
         txt.createEl("strong", { text: row.name });
-        if (row.verhaeltnis || row.kreis) {
-          const rel = row.verhaeltnis ? this.labelOf(row.verhaeltnis) : "";
-          const cir = row.kreis ? this.circleLabel(row.kreis) : "";
+        if (row.relation || row.circle) {
+          const rel = row.relation ? this.labelOf(row.relation) : "";
+          const cir = row.circle ? this.circleLabel(row.circle) : "";
           txt.createEl("div", {
             cls: "cg-plan-item",
             text: [rel && `${tr("field.relation")}: ${rel}`, cir && `${tr("field.circle")}: ${cir}`]
@@ -959,7 +969,7 @@ class BulkModal extends Modal {
       ok.setText("…");
       let changed = 0;
       for (const name of names) {
-        const file = this.app.vault.getAbstractFileByPath(`${this.plugin.settings.folder}/${name}.md`);
+        const file = this.app.vault.getAbstractFileByPath(this.plugin.store.path(name));
         if (!file) continue;
         await this.app.fileManager.processFrontMatter(file, (fm) => {
           if (this.values.relation) fm.relation = this.values.relation;
@@ -977,7 +987,7 @@ class BulkModal extends Modal {
     cancel.onclick = () => this.close();
   }
 
-  /* Anzeigename eines Beziehungsschlüssels */
+  /* Display name of a relation key */
   labelOf(value) {
     const rt = DEFAULT_REL_TYPES.find((r) => r.key === value)
       || DEFAULT_REL_TYPES.find((r) => r.field === value)
@@ -1010,7 +1020,7 @@ class SectionEditModal extends Modal {
     this.editing = false;
   }
 
-  /* Anzeigename aus der Abschnitts-Kennung, sonst die Überschrift */
+  /* Display name from section id, otherwise the heading */
   label() {
     const known = DEFAULT_SECTIONS.find((d) => d.heading === this.heading || d.id === this.heading);
     if (known) return sectionLabel(known);
@@ -1076,7 +1086,7 @@ class SectionEditModal extends Modal {
     };
     ok.onclick = save;
 
-    /* Strg/Cmd+Enter speichert, Esc schließt */
+    /* Ctrl/Cmd+Enter saves, Esc closes */
     el.onkeydown = (ev) => {
       if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") { ev.preventDefault(); save(); }
       if (ev.key === "Escape") { ev.preventDefault(); this.close(); }
@@ -1234,14 +1244,14 @@ class RelationPickerModal extends Modal {
     }
 
     const searchRow = el.createDiv({ cls: "cg-form-row" });
-    searchRow.createEl("label", { text: "Person", cls: "cg-form-label" });
+    searchRow.createEl("label", { text: tr("relation.person"), cls: "cg-form-label" });
     const search = searchRow.createEl("input", { type: "text", cls: "cg-form-input" });
-    search.placeholder = "Namen suchen oder neuen Namen tippen …";
+    search.placeholder = tr("relation.search");
 
     const list = el.createDiv({ cls: "cg-plan cg-pick-list" });
     const contacts = this.plugin.contacts();
 
-    /* Schalter: neue Kontakte anlegen oder nur verknüpfen */
+    /* Toggle: create new contacts or only link existing ones */
     this.createNew = false;
     const modeRow = el.createDiv({ cls: "cg-form-row cg-switch-row" });
     const modeLabel = modeRow.createEl("label", { cls: "cg-form-label", text: tr("ui.createNewContact") });
@@ -1256,7 +1266,7 @@ class RelationPickerModal extends Modal {
     };
 
     const bar = el.createDiv({ cls: "cg-bar" });
-    const applyBtn = bar.createEl("button", { cls: "cg-btn cg-btn-accent", text: "Hinzufügen" });
+    const applyBtn = bar.createEl("button", { cls: "cg-btn cg-btn-accent", text: tr("relation.addButton") });
     const cancel = bar.createEl("button", { cls: "cg-btn", text: tr("ui.cancel") });
     cancel.onclick = () => this.close();
 
@@ -1302,7 +1312,7 @@ class RelationPickerModal extends Modal {
     applyBtn.onclick = applyAll;
 
     const updateBar = () => {
-      applyBtn.setText(this.chosen.size ? `Hinzufügen (${this.chosen.size})` : "Hinzufügen");
+      applyBtn.setText(this.chosen.size ? tr("relation.addCount", { count: this.chosen.size }) : tr("relation.addButton"));
     };
 
     const paint = () => {
@@ -1369,6 +1379,6 @@ class RelationPickerModal extends Modal {
   }
 }
 
-/* Nur für Tests: interne Helfer ohne Obsidian-Abhängigkeit */
+/* Test-only: internal helpers without Obsidian dependency */
 
 module.exports = { NameConflictModal, ConfirmModal, JournalEntryModal, GiftModal, ImageModal, PresetModal, CompletionModal, ContactModal, BulkModal, SectionEditModal, GraphConfigModal, RelationPickerModal };

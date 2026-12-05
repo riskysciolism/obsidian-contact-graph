@@ -29,7 +29,9 @@ class ContactGraphSettings extends PluginSettingTab {
       .setName(tr("settings.depth.name"))
       .setDesc(tr("settings.depth.desc"))
       .addDropdown((d) => {
-        d.addOption("1", "nur direkt").addOption("2", "bis 2. Grad").addOption("3", "bis 3. Grad");
+        d.addOption("1", tr("settings.depth.direct"))
+          .addOption("2", tr("settings.depth.toDegree", { n: 2 }))
+          .addOption("3", tr("settings.depth.toDegree", { n: 3 }));
         d.setValue(String(this.plugin.settings.defaultDepth));
         d.onChange(async (v) => { this.plugin.settings.defaultDepth = +v; await this.plugin.saveData(this.plugin.settings); this.plugin.refresh(); });
       });
@@ -40,11 +42,10 @@ class ContactGraphSettings extends PluginSettingTab {
       .addText((t) => t.setValue(this.plugin.settings.exclude)
         .onChange(async (v) => { this.plugin.settings.exclude = v; await this.plugin.saveData(this.plugin.settings); this.plugin.refresh(); }));
 
-    containerEl.createEl("h3", { text: "Abschnitte der Kontaktkarte" });
+    containerEl.createEl("h3", { text: tr("settings.sections.heading") });
     containerEl.createEl("p", {
       cls: "setting-item-description",
-      text: tr("ui.sectionsDesc")
-        + 'Der Knopf „＋ Abschnitt“ auf der Karte legt fehlende Abschnitte in der Notiz an.',
+      text: tr("ui.sectionsDesc") + tr("settings.sections.hint"),
     });
 
     if (!Array.isArray(this.plugin.settings.sections)) this.plugin.settings.sections = [];
@@ -59,8 +60,10 @@ class ContactGraphSettings extends PluginSettingTab {
             this.display();
           }))
         .addDropdown((d) => {
-          d.addOption("text", "Text").addOption("journal", "Verlauf (Liste)")
-            .addOption("address", "Adresse (Karte)").addOption("graph", "Graph (konfigurierbar)");
+          d.addOption("text", tr("settings.sectionType.text"))
+            .addOption("journal", tr("settings.sectionType.journal"))
+            .addOption("address", tr("settings.sectionType.address"))
+            .addOption("graph", tr("settings.sectionType.graph"));
           d.setValue(sec.type || "text");
           d.onChange(async (v) => {
             sec.type = v;
@@ -70,7 +73,7 @@ class ContactGraphSettings extends PluginSettingTab {
           });
         })
         .addText((txt) => {
-          txt.setPlaceholder("Filter, z. B. Besprechung").setValue(sec.filter || "");
+          txt.setPlaceholder(tr("settings.sections.filterPlaceholder")).setValue(sec.filter || "");
           txt.onChange(async (v) => {
             sec.filter = v.trim();
             await this.plugin.saveData(this.plugin.settings);
@@ -106,11 +109,14 @@ class ContactGraphSettings extends PluginSettingTab {
       .setName(tr("settings.sections.add"))
       .setDesc(tr("settings.sections.addDesc"))
       .addText((txt) => {
-        txt.setPlaceholder("z. B. Besprechungen");
+        txt.setPlaceholder(tr("settings.sections.namePlaceholder"));
         this.newSectionInput = txt;
       })
       .addDropdown((d) => {
-        d.addOption("text", "Text").addOption("journal", "Verlauf").addOption("address", "Adresse").addOption("graph", "Graph");
+        d.addOption("text", tr("settings.sectionType.text"))
+          .addOption("journal", tr("settings.sectionType.journal"))
+          .addOption("address", tr("settings.sectionType.address"))
+          .addOption("graph", tr("settings.sectionType.graph"));
         d.setValue("text");
         d.onChange((v) => { this.newSectionType = v; });
       })
@@ -124,38 +130,37 @@ class ContactGraphSettings extends PluginSettingTab {
         this.display();
       }));
 
-    containerEl.createEl("h3", { text: "Kreise (Filter)" });
+    containerEl.createEl("h3", { text: tr("settings.circles.heading") });
     containerEl.createEl("p", {
       cls: "setting-item-description",
-      text: "Kreise sind die Chips über dem Diagramm: Familie, Arbeit, Freunde. "
-        + "Sie filtern den ganzen Graphen; ohne Auswahl wird alles gezeigt.",
+      text: tr("settings.circles.desc"),
     });
 
     new Setting(containerEl)
-      .setName(tr("settings.kreisField.name"))
-      .setDesc(tr("settings.kreisField.desc"))
-      .addText((txt) => txt.setValue(this.plugin.settings.kreisField)
+      .setName(tr("settings.circleField.name"))
+      .setDesc(tr("settings.circleField.desc"))
+      .addText((txt) => txt.setValue(this.plugin.settings.circleField)
         .onChange(async (v) => {
-          this.plugin.settings.kreisField = v.trim() || "circle";
+          this.plugin.settings.circleField = v.trim() || "circle";
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
         }));
 
     new Setting(containerEl)
-      .setName(tr("settings.kreisFallback.name"))
-      .setDesc("Ohne Eintrag: Familie bei verwandtschaftlicher Verknüpfung, Arbeit bei "
-        + tr("ui.kreisFallbackDesc"))
-      .addToggle((tg) => tg.setValue(this.plugin.settings.kreisFallback !== false)
+      .setName(tr("settings.circleFallback.name"))
+      .setDesc(tr("settings.circleFallback.desc")
+        + tr("ui.circleFallbackDesc"))
+      .addToggle((tg) => tg.setValue(this.plugin.settings.circleFallback !== false)
         .onChange(async (v) => {
-          this.plugin.settings.kreisFallback = v;
+          this.plugin.settings.circleFallback = v;
           await this.plugin.saveData(this.plugin.settings);
           this.plugin.refresh();
         }));
 
-    containerEl.createEl("h3", { text: "Merkmale" });
+    containerEl.createEl("h3", { text: tr("settings.attributes.heading") });
     containerEl.createEl("p", {
       cls: "setting-item-description",
-      text: "Frontmatter-Felder, nach denen du gruppieren und filtern kannst. Komma-getrennt.",
+      text: tr("settings.attributes.desc"),
     });
 
     new Setting(containerEl)
@@ -201,15 +206,15 @@ class ContactGraphSettings extends PluginSettingTab {
           await this.plugin.saveData(this.plugin.settings);
         }));
 
-    containerEl.createEl("h3", { text: "Presets" });
+    containerEl.createEl("h3", { text: tr("settings.presets.heading") });
     const presets = this.plugin.settings.presets || [];
     if (!presets.length) {
-      containerEl.createEl("p", { cls: "setting-item-description", text: "Noch keine Presets gespeichert." });
+      containerEl.createEl("p", { cls: "setting-item-description", text: tr("settings.presets.empty") });
     }
     for (const preset of presets) {
       new Setting(containerEl)
         .setName(preset.name)
-        .setDesc(`${preset.center} · Tiefe ${preset.depth} · ${preset.mode}`)
+        .setDesc(tr("settings.presets.summary", { center: preset.center, depth: preset.depth, mode: preset.mode }))
         .addButton((b) => b.setButtonText(tr("ui.delete")).setWarning().onClick(async () => {
           this.plugin.settings.presets = presets.filter((x) => x.name !== preset.name);
           await this.plugin.saveData(this.plugin.settings);
@@ -217,11 +222,10 @@ class ContactGraphSettings extends PluginSettingTab {
         }));
     }
 
-    containerEl.createEl("h3", { text: "Farben" });
+    containerEl.createEl("h3", { text: tr("settings.colors.heading") });
     new Setting(containerEl)
       .setName(tr("settings.themeColors.name"))
-      .setDesc("Farben aus dem aktiven Obsidian-Theme statt fester Werte. Wirkt für Kanten, Blobs, "
-        + "Zentrum und Platzhalter — hell wie dunkel.")
+      .setDesc(tr("settings.themeColors.desc"))
       .addToggle((tg) => tg.setValue(this.plugin.settings.themeColors !== false)
         .onChange(async (v) => {
           this.plugin.settings.themeColors = v;
@@ -230,11 +234,10 @@ class ContactGraphSettings extends PluginSettingTab {
           this.display();
         }));
 
-    containerEl.createEl("h3", { text: "Graph" });
+    containerEl.createEl("h3", { text: tr("settings.graph.heading") });
     new Setting(containerEl)
       .setName(tr("settings.familyOnly.name"))
-      .setDesc("An: Freunde und Kollegen sind Endstation, über sie hinaus wird nicht gesucht. "
-        + "Aus: auch deren Umfeld wird einbezogen.")
+      .setDesc(tr("settings.familyOnly.desc"))
       .addToggle((tg) => tg.setValue(this.plugin.settings.expandFamily !== false)
         .onChange(async (v) => {
           this.plugin.settings.expandFamily = v;
@@ -242,20 +245,20 @@ class ContactGraphSettings extends PluginSettingTab {
           this.plugin.refresh();
         }));
 
-    containerEl.createEl("h3", { text: "Beziehungsarten" });
+    containerEl.createEl("h3", { text: tr("settings.relTypes.heading") });
     if (this.plugin.settings.themeColors !== false) {
       containerEl.createEl("p", {
         cls: "setting-item-description",
-        text: "Eigene Farben sind ausgeblendet, solange die Themenfarben aktiv sind.",
+        text: tr("settings.relTypes.themeHint"),
       });
     }
-    containerEl.createEl("p", { cls: "setting-item-description", text: "Farbe, Beschriftung und Linienstil je Feld." });
+    containerEl.createEl("p", { cls: "setting-item-description", text: tr("settings.relTypes.hint") });
 
     const themed = this.plugin.settings.themeColors !== false;
     for (const [key, t] of Object.entries(this.plugin.settings.types)) {
       const s = new Setting(containerEl)
         .setName(key)
-        .addText((txt) => txt.setPlaceholder("Bezeichnung").setValue(t.label)
+        .addText((txt) => txt.setPlaceholder(tr("settings.relTypes.labelPlaceholder")).setValue(t.label)
           .onChange(async (v) => { t.label = v; await this.plugin.saveData(this.plugin.settings); this.plugin.refresh(); }));
       if (!themed) {
         s.addColorPicker((c) => c.setValue(t.color)

@@ -12,25 +12,31 @@ single `main.js`. No TypeScript, no framework, no runtime dependencies besides O
 ## Commands
 
 ```bash
-npm install          # once
+npm install          # once; Node 20+ (CI uses 22)
 npm run build        # src/ -> main.js
 npm run watch        # rebuild while developing
-npm test             # node:test, jsdom, no vault required
+npm test             # every tests/*.test.js, own process, jsdom mock
 node --test tests/card.test.js   # a single suite
 ```
 
-Always finish with `npm run build && npm test` green. `main.js` is committed — a change
-that does not update the bundle is incomplete.
+No lint, typecheck or formatter is configured; the build is the static check.
+Always finish with `npm run build && npm test` green. `main.js` is committed; CI runs
+`npm ci && npm test`, rebuilds, and fails if `main.js` differs from `src/`.
+`npm install` also rewrites the stale `name`/`version` fields in `package-lock.json` —
+that diff is incidental unless you are bumping the version.
 
 ## Non-negotiable rules
 
-1. **English only** for frontmatter keys, section headings, identifiers, commit messages
-   and test names.
-2. **No German key fallbacks.** There used to be alias maps (`verhaeltnis` → `relation`,
-   `kreis` → `circle`, `vorname` → `first_name`); they were removed on purpose. Do not
-   reintroduce them. A note using an old key is treated as if the field were empty.
-   Section headings are the exception: old titles are *renamed* to the technical heading,
-   never read as an alias at write time.
+1. **American English everywhere.** Frontmatter keys, `cg-*` section headings, all
+   identifiers, comments and UI strings are written in American English. Existing German
+   test names and old section-heading aliases remain as legacy data migrations only.
+   Commit messages should also be in English.
+2. **No German frontmatter-key fallbacks.** There used to be alias maps
+   (`verhaeltnis` → `relation`, `kreis` → `circle`, `vorname` → `first_name`); they were
+   removed on purpose. Do not reintroduce them. A note using an old key is treated as if
+   the field were empty. Remaining German aliases are for old *values* (`GROUP_ALIASES`,
+   relation aliases in `DEFAULT_REL_TYPES`) and old section headings
+   (`DEFAULT_SECTIONS.aliases`); leave those in place.
 3. **Every visible string goes through `t()`** from `src/i18n.js` and needs an entry in
    both `src/locales/de.js` and `src/locales/en.js`. Missing keys and missing locales fall
    back to English, never to German.
@@ -46,11 +52,14 @@ that does not update the bundle is incomplete.
 
 | Concern | File |
 | --- | --- |
+| Entry point, test hooks (`__test`) | `src/index.js` |
 | Reading/writing notes, frontmatter, sections, images | `src/store.js` (`ContactStore`) |
 | Relations, sectors, roles, completion plan | `src/graph.js` (`GraphBuilder`) |
 | Card and section rendering, commands | `src/plugin.js` |
 | Sidebar view, code block renderers | `src/view.js` |
+| Graph right-click context menu | `src/graphmenu.js` |
 | All dialogs | `src/modals.js` |
+| Settings tab | `src/settings.js` |
 | Parsing (sections, journal, gifts, frontmatter) | `src/markdown.js` |
 | Relation catalogue, defaults, colours | `src/constants.js` |
 | Strings | `src/locales/{de,en}.js`, `t()` in `src/i18n.js` |
@@ -70,8 +79,9 @@ resolved per language and gender at render time.
 `relations.<key>.{n,m,w,pl}` in both locales. The field name is the frontmatter key.
 
 **New section type:** add it to `DEFAULT_SECTIONS` with `id`, `heading` (`cg-<id>`),
-`type` and `aliases`, add `sections.<id>` to both locales, then handle the type in
-`renderSection()` and add an editor dialog if needed.
+`type` and `aliases`; if it should appear by default, also add it to
+`DEFAULT_SETTINGS.sections`. Add `sections.<id>` to both locales, handle the type in
+`renderSection()`, and add an editor dialog if needed.
 
 **New dialog:** subclass `Modal` from `obsidian`, add it to `module.exports` in
 `src/modals.js`, and keep the pattern: build fields, validate, write through
@@ -82,19 +92,25 @@ resolved per language and gender at render time.
 ## Testing
 
 Tests run against a jsdom Obsidian mock (`tests/helpers/env.js`) and a fixture vault with
-invented contacts. They never touch a real vault.
+invented contacts. They never touch a real vault. Load the plugin through `loadPlugin()`
+(and `CONTACT_FOLDER` for paths) from `tests/helpers/env.js`; it installs the mock per
+process, so do not `require("obsidian")` directly.
 
 The mock is deliberately close to Obsidian but not identical. It supports:
-`createEl` with `cls`, `text`, `type`, `value`, `checked`, `attr`, `href`; `createDiv`;
-`createSpan`; `setIcon`; `modalEl`; `vault.process`, `vault.processFrontMatter`,
+`createEl` with `cls`, `text`, `type`, `value`, `attr`; `createDiv`; `createSpan`;
+`setIcon`; `modalEl`; `vault.process`, `vault.processFrontMatter`,
 `metadataCache.getFileCache`.
 
 If you hit an Obsidian API the mock lacks, add it to `tests/helpers/env.js` — do not
 weaken the test. Several real bugs (missing `type` on inputs, missing `modalEl`, missing
 `value` on options) were only findable because the mock grew instead of the test shrinking.
 
-Write a test for every behaviour change. Name tests as sentences in English; assert
+Write a test for every behaviour change. Name new tests as sentences in English; assert
 observable results (file content, DOM text, dataset), not internal calls.
+
+`tests/layout.test.js` compares the rendered SVG byte-for-byte with
+`tests/fixtures/golden/ich-selbst.svg`. For an intentional visual change, delete the
+golden file and run the test once to regenerate it; otherwise treat a diff as a regression.
 
 ## Pitfalls that already cost time
 
@@ -112,12 +128,13 @@ observable results (file content, DOM text, dataset), not internal calls.
 - **Plugin load failures** ("Erweiterung konnte nicht geladen werden") are usually an
   exception in `onload()`, not a broken bundle. `tests/onload.test.js` calls `onload()`
   against the mock — keep it green.
-- **`npm test` runs every file in `tests/`**, so a syntax error shows up as dozens of
-  failures. Build first, then test.
+- **`npm test` runs every `tests/*.test.js` as its own process** (helpers and
+  `tests/golden-dump.js` are not suites). A syntax error in `src/` fails every suite.
+  Build first, then test.
 
 ## Releasing
 
 1. Bump `version` in `manifest.json` **and** `package.json`.
-2. `npm run build && npm test`.
-3. Commit `src/`, `main.js`, `manifest.json`, `styles.css` together.
+2. `npm install` to sync `package-lock.json`, then `npm run build && npm test`.
+3. Commit `src/`, `main.js`, `manifest.json`, `package-lock.json`, `styles.css` together.
 4. Tag `v<version>`; attach `main.js`, `manifest.json`, `styles.css` to the release.

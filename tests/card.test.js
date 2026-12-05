@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { loadPlugin } = require("./helpers/env");
+const { loadPlugin, CONTACT_FOLDER } = require("./helpers/env");
 
 function render(settings) {
   const env = loadPlugin({ settings });
@@ -41,6 +41,25 @@ test("Leere Abschnitte werden nicht gerendert", async () => {
 test("Unbekannte Abschnitte erscheinen nicht", async () => {
   const html = await render({ sections: [{ title: "Gibt es nicht", type: "text" }] });
   assert.doesNotMatch(html, /Gibt es nicht/);
+});
+
+test("Karte liest Frontmatter aus dem Dateitext, nicht aus dem Cache", async () => {
+  const SRC = `---
+type: contact
+first_name: Anna
+last_name: Beispiel
+email: anna@example.com
+---
+
+\`\`\`contact-card
+\`\`\`
+`;
+  const env = loadPlugin({ files: new Map([[`${CONTACT_FOLDER}/Anna Beispiel.md`, SRC]]) });
+  // Simulate a stale metadata cache that has not picked up the file yet
+  env.app.metadataCache.getFileCache = () => ({ frontmatter: {} });
+  const host = document.createElement("div");
+  await env.plugin.renderContactCard(host, "Anna Beispiel", {});
+  assert.match(host.innerHTML, /anna@example\.com/, "E-Mail fehlt trotz frisch geschriebener Notiz");
 });
 
 test("Karte übernimmt den Bildausschnitt", async () => {

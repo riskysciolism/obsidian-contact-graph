@@ -24,6 +24,19 @@ test("Verweise ohne Notiz werden zu Platzhaltern", () => {
   assert.equal(notes["Günther Geist"].ghost, true);
 });
 
+test("Eltern-Kind-Kante verbindet Eltern mit Kind, nicht mit sich selbst", () => {
+  const { plugin, notes, rel } = graph();
+  const { edges } = plugin.walk(rel, notes, "Ich Selbst", 3, true);
+  const parents = [...edges.values()].filter((e) => e.kind === "parent");
+  assert.ok(parents.length > 0, "keine Eltern-Kind-Kanten");
+  for (const e of parents) {
+    assert.notEqual(e.from, e.to, `Selbstschleife: ${e.from} -> ${e.to}`);
+  }
+  const kim = parents.find((e) => e.to === "Kim Beispiel");
+  assert.ok(kim, "Kante zu Kim Beispiel fehlt");
+  assert.equal(kim.from, "Ich Selbst");
+});
+
 test("Beziehungen werden gegenseitig eingetragen", () => {
   const { rel } = graph();
   assert.ok(rel["Ich Selbst"].children.includes("Kim Beispiel"));

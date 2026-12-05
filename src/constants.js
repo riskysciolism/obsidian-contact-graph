@@ -3,7 +3,7 @@ const { t } = require("./i18n");
 const VIEW_TYPE = "contact-graph-view";
 
 const DEFAULT_SETTINGS = {
-  selfNote: "",   // wird in den Einstellungen gesetzt
+  selfNote: "",   // set in the settings tab
   folder: "20_Areas/24_Contacts",
   maxDepth: 3,
   defaultDepth: 2,
@@ -23,17 +23,16 @@ const DEFAULT_SETTINGS = {
     { id: "family", heading: "cg-family", type: "text" },
     { id: "journal", heading: "cg-journal", type: "journal" },
     { id: "gifts", heading: "cg-gifts", type: "gifts" },
-    { id: "gifts", heading: "Gifts", type: "gifts" },
   ],
-  relTypes: null,   // null = Standardkatalog unten
-  kreisField: "circle",
-  kreisFallback: true,
-  exportFolder: "30_Resources/34_Assets/Beziehungen",
+  relTypes: null,   // null = use the default catalogue below
+  circleField: "circle",
+  circleFallback: true,
+  exportFolder: "30_Resources/34_Assets/Relations",
   types: {
     partner: { label: "Partner", color: "#b5563f", dashed: false, enabled: true },
-    eltern: { label: "Elternteil/Kind", color: "#4a7fb5", dashed: false, enabled: true },
-    geschwister: { label: "Geschwister", color: "#7a8b4a", dashed: true, enabled: true },
-    verhaeltnis: { label: "Verhältnis", color: "#8b7fb5", dashed: false, enabled: true },
+    parent: { label: "Parent / Child", color: "#4a7fb5", dashed: false, enabled: true },
+    sibling: { label: "Sibling", color: "#7a8b4a", dashed: true, enabled: true },
+    relation: { label: "Relation", color: "#8b7fb5", dashed: false, enabled: true },
   },
 };
 
@@ -84,7 +83,7 @@ const SECTOR_PRIO = { family: 0, friends: 1, work: 2, acquaintances: 3 };
 
 const PALETTE = ["#6ea8e8", "#d98b6a", "#7fbf8a", "#c79be0", "#e0c060", "#6fc3c3", "#e08a9a", "#9aa8d0"];
 
-/* Farben aus dem Obsidian-Theme statt fester Werte */
+/* Colors from the Obsidian theme instead of fixed values */
 
 const THEME_PALETTE = ["var(--color-blue)", "var(--color-orange)", "var(--color-green)",
   "var(--color-purple)", "var(--color-yellow)", "var(--color-cyan)", "var(--color-pink)", "var(--color-red)"];
@@ -100,13 +99,12 @@ const THEME_GROUP_COLOR = {
 
 const THEME_KIND = {
   partner: "var(--color-red)",
-  eltern: "var(--color-blue)",
   parent: "var(--color-blue)",
-  geschwister: "var(--color-green)",
-  verhaeltnis: "var(--color-purple)",
+  siblings: "var(--color-green)",
+  relation: "var(--color-purple)",
 };
 
-/* konvexe Hülle (Andrew-Monoton) */
+/* convex hull (Andrew monotone chain) */
 
 const rel = (field, key, group, inverse, aliases) => {
   const entry = { field, key, group, inverse: inverse || field };
@@ -153,36 +151,49 @@ const DEFAULT_REL_TYPES = [
   rel("other", "other", "other", "other"),
 ];
 
-const kreisDefaultValues = () => ["Familie", "Arbeit", "Freunde", "Nachbarn", "Verein"];
+const circleDefaultValues = () => ["Familie", "Arbeit", "Freunde", "Nachbarn", "Verein"];
 
-const FIELD_LABEL = {
-  partner: "Partner",
-  eltern: "Eltern",
-  kinder: "Kinder",
-  geschwister: "Geschwister",
-  grosseltern: "Großeltern",
+/* Old settings stored German keys for relation-type toggles and colors. */
+const SETTINGS_TYPE_KEY = {
+  partner: "partner",
+  parents: "parent", children: "parent", parent: "parent",
+  step_parents: "parent", step_children: "parent",
+  siblings: "sibling", step_siblings: "sibling",
+  relation: "relation",
+  // Legacy German keys that may still exist in user data
+  eltern: "parent", kinder: "parent", geschwister: "sibling", verhaeltnis: "relation",
 };
 
-const REL_FIELDS_UI = [
-  ["partner", "Partner"],
-  ["eltern", "Eltern"],
-  ["kinder", "Kinder"],
-  ["geschwister", "Geschwister"],
-];
+function settingsTypeKey(kind) {
+  return SETTINGS_TYPE_KEY[kind] || kind;
+}
+
+function migrateTypes(types) {
+  const out = {};
+  for (const [key, value] of Object.entries(types || {})) {
+    const newKey = settingsTypeKey(key);
+    if (!out[newKey]) {
+      out[newKey] = Object.assign({}, value);
+    } else {
+      out[newKey] = Object.assign({}, value, out[newKey]);
+    }
+  }
+  return out;
+}
 
 
 
-/* Keine Altfeld-Zuordnung mehr: es gelten ausschließlich die englischen Schlüssel */
+/* No frontmatter-key aliasing: only English keys are valid. */
 const LEGACY_FIELDS = {};
 
 
-/* Liest Frontmatter mit englischen Schlüsseln, versteht aber alte Notizen */
+/* Reads frontmatter using English keys; old German keys are treated as missing. */
 function normalizeFm(fm) {
   return Object.assign({}, fm || {});
 }
 
 
-/* Abschnitte: Kennung im Code, Überschrift in der Notiz, Anzeige übersetzt */
+/* Sections: id in code, heading in the note, display label translated */
 const DEFAULT_SECTIONS = [
   { id: "links", heading: "cg-links", type: "text", aliases: ["Links", "Verknüpfungen"] },
   { id: "details", heading: "cg-details", type: "text", aliases: ["Details"] },
@@ -210,7 +221,7 @@ function sectionLabel(sec) {
   return (sec && (sec.title || sec.heading)) || "";
 }
 
-/* Inhalt eines Abschnitts: Überschrift, Titel, Kennung oder alter Name */
+/* Content of a section: heading, title, id or old name */
 function canonicalHeading(title) {
   const known = DEFAULT_SECTIONS.find((d) => d.heading === title || d.aliases.includes(title));
   return known ? known.heading : title;
@@ -234,7 +245,7 @@ function sectionText(sections, sec) {
 }
 
 
-/* Altwerte (deutsche Bezeichnungen) auf Schlüssel abbilden */
+/* Map old values (German labels) to keys */
 const GROUP_ALIASES = {
   familie: "family", freunde: "friends", arbeit: "work", nachbarschaft: "neighborhood",
   bekannte: "acquaintances", sonstige: "other", verein: "other",
@@ -272,6 +283,6 @@ function relTypeByValue(value) {
 module.exports = { canonicalHeading,
   VIEW_TYPE, DEFAULT_SETTINGS, ROLE, ROLE_M, ROLE_W, SECTORS, SECTOR_PRIO,
   PALETTE, THEME_PALETTE, THEME_GROUP_COLOR, THEME_KIND, DEFAULT_REL_TYPES,
-  kreisDefaultValues, FIELD_LABEL, REL_FIELDS_UI, normalizeGroup, relTypeByValue,
+  circleDefaultValues, settingsTypeKey, migrateTypes, normalizeGroup, relTypeByValue,
   LEGACY_FIELDS, normalizeFm, DEFAULT_SECTIONS, sectionHeading, sectionLabel, sectionText, groupLabel,
 };

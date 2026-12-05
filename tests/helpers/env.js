@@ -136,6 +136,7 @@ function makeApp(vault) {
     workspace: {
       getLeavesOfType: () => [],
       getLeaf: () => ({ openFile: async () => {} }),
+      getActiveFile: () => null,
       on: () => ({}),
     },
   };
@@ -185,7 +186,25 @@ class Setting {
   addText() { return this; } addToggle() { return this; } addDropdown() { return this; }
   addButton() { return this; } addExtraButton() { return this; } addSlider() { return this; }
 }
-class Menu { addItem(fn) { const item = { setTitle(){return item;}, setIcon(){return item;}, onClick(){return item;} }; fn(item); } showAtMouseEvent() {} }
+class Menu {
+  constructor() { this.items = []; }
+  addItem(fn) {
+    const item = {
+      title: "", disabled: false, checked: false, onClickCb: null, submenu: null,
+      setTitle(v) { this.title = v; return this; },
+      setIcon() { return this; },
+      setChecked(v) { this.checked = !!v; return this; },
+      setDisabled(v) { this.disabled = !!v; return this; },
+      onClick(cb) { this.onClickCb = cb; return this; },
+      setSubmenu() { this.submenu = new Menu(); return this.submenu; },
+    };
+    if (fn) fn(item);
+    this.items.push(item);
+    return this;
+  }
+  addSeparator() { this.items.push({ separator: true }); return this; }
+  showAtMouseEvent() {}
+}
 class TFile {}
 function setIcon(el, name) {
   el.dataset.icon = name;

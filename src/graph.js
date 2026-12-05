@@ -1,4 +1,4 @@
-const { SECTORS, SECTOR_PRIO, DEFAULT_REL_TYPES, relTypeByValue, normalizeGroup } = require("./constants");
+const { SECTORS, SECTOR_PRIO, DEFAULT_REL_TYPES, relTypeByValue, normalizeGroup, settingsTypeKey } = require("./constants");
 const { asList } = require("./util");
 
 function sectorOfField(field, relType) {
@@ -10,14 +10,14 @@ function sectorOfField(field, relType) {
   return "acquaintances";
 }
 
-/* Priorität: Familie vor Freunden vor Arbeit vor Bekannten */
+/* Priority: family before friends before work before acquaintances */
 
 function sectorLayout({ center, found, edges, notes, relType, W, H }) {
   const cx = W / 2, cy = H / 2;
   const names = [...found.keys()];
   const sectorOf = new Map([[center, "family"]]);
 
-  /* Welcher Bereich gehört zu einem Kantentyp? */
+  /* Which sector does an edge kind belong to? */
   const kindSector = (kind, other) => {
     if (kind === "parent") return "family";
     if (kind === "relation") {
@@ -30,7 +30,7 @@ function sectorLayout({ center, found, edges, notes, relType, W, H }) {
     return rt ? sectorOfField(rt.field, relType) : "acquaintances";
   };
 
-  /* Kanten, die direkt am Zentrum hängen */
+  /* Edges directly attached to the center */
   const directKinds = new Map();
   for (const e of edges.values()) {
     if (e.from !== center && e.to !== center) continue;
@@ -39,6 +39,8 @@ function sectorLayout({ center, found, edges, notes, relType, W, H }) {
     directKinds.get(other).push(e.kind);
   }
 
+  /* Direct node: the kind that wins the sector, used for the node label too */
+  const primaryKind = new Map();
   for (const n of names) {
     if (n === center) continue;
     const info = found.get(n) || {};
@@ -46,21 +48,23 @@ function sectorLayout({ center, found, edges, notes, relType, W, H }) {
     const kinds = directKinds.get(n) || [];
     let sec;
     if (path.length <= 1 && kinds.length) {
-      /* direkt: höchste Priorität unter allen direkten Beziehungen */
+      /* direct: highest priority among all direct relations */
       sec = "acquaintances";
+      let bestKind = null;
       for (const k of kinds) {
         const s = kindSector(k, n);
-        if (SECTOR_PRIO[s] < SECTOR_PRIO[sec]) sec = s;
+        if (SECTOR_PRIO[s] < SECTOR_PRIO[sec]) { sec = s; bestKind = k; }
       }
+      primaryKind.set(n, bestKind || kinds[kinds.length - 1]);
     } else {
-      /* indirekt: der erste Schritt entscheidet, nicht die tiefere Verwandtschaft */
+      /* indirect: the first step decides, not deeper kinship */
       sec = kindSector(path[0], n);
     }
 
     sectorOf.set(n, sec);
   }
 
-  /* Winkel: proportional zur Anzahl, Mindestgröße, Rest wächst auf */
+  /* Angles: proportional to count, minimum size, remainder grows */
   const counts = { family: 0, friends: 0, work: 0, acquaintances: 0 };
   for (const n of names) if (n !== center) counts[sectorOf.get(n)]++;
   const present = SECTORS.filter((s) => counts[s.id] > 0);
@@ -88,8 +92,8 @@ function sectorLayout({ center, found, edges, notes, relType, W, H }) {
 
   const pos = new Map([[center, [cx, cy]]]);
 
-  /* Familie: Stammbaum — Vorfahren und Nachfahren in getrennten Hälften,
-     Generationen nach außen. */
+  /* Family: family tree — ancestors and descendants in separate halves,
+     generations outward. */
   const family = names.filter((n) => n !== center && sectorOf.get(n) === "family");
   const famBounds = bounds.family || [0, 0];
   const aMid = (famBounds[0] + famBounds[1]) / 2;
@@ -103,9 +107,9 @@ function sectorLayout({ center, found, edges, notes, relType, W, H }) {
     const a2 = e.from, b2 = e.to;
     if (!famAdj.has(a2) || !famAdj.has(b2)) continue;
     if (e.kind === "parent") {
-      famAdj.get(a2).push([b2, 1]);   // Elternteil → Kind: +1
+      famAdj.get(a2).push([b2, 1]);   // parent -> child: +1
       famAdj.get(b2).push([a2, -1]);
-    } else if (["partner", "partner_ex", "geschwister", "stiefgeschwister"].includes(e.kind)) {
+    } else if (["partner", "partner_ex", "siblings", "step_siblings"].includes(e.kind)) {
       famAdj.get(a2).push([b2, 0]);
       famAdj.get(b2).push([a2, 0]);
     }
@@ -144,14 +148,14 @@ function sectorLayout({ center, found, edges, notes, relType, W, H }) {
   };
   placeArc(ancestors, ancBounds, 0);
   placeArc(descendants, descBounds, 75);
-  /* Partner/Geschwister ohne Generation: auf Höhe der Bezugsperson, Rand des Sektors */
+  /* Partner/siblings without generation: at the reference person's level, edge of the sector */
   same.forEach((n, i) => {
     const span = famBounds[1] - famBounds[0];
     const ang = famBounds[0] + (span * (i + 1)) / (same.length + 1);
     pos.set(n, [cx + 120 * Math.cos(ang), cy + 120 * Math.sin(ang)]);
   });
 
-  /* Andere Bereiche: Mesh im Sektor — Bänder nach Bogenlänge, dadurch kollisionsfrei */
+  /* Other sectors: mesh in the sector — bands by arc length, thus collision-free */
   for (const sec of SECTORS) {
     if (sec.id === "family") continue;
     const list = names.filter((n) => n !== center && sectorOf.get(n) === sec.id);
@@ -175,7 +179,7 @@ function sectorLayout({ center, found, edges, notes, relType, W, H }) {
     }
   }
 
-  /* Kollisionen auflösen: Knoten im eigenen Sektor auseinanderschieben */
+  /* Resolve collisions: push nodes apart within their own sector */
   const minD = 115;
   const others = names.filter((n) => n !== center);
   for (let it = 0; it < 160; it++) {
@@ -202,7 +206,7 @@ function sectorLayout({ center, found, edges, notes, relType, W, H }) {
       const b = bounds[sectorOf.get(n)];
       if (b && b[1] - b[0] > 0.001) {
         const m2 = 0.05;
-        // Winkel in den Sektor zurückholen (über die kürzere Seite)
+        // Pull angle back into the sector (the shorter way)
         while (ang < b[0] + m2) ang += 2 * Math.PI;
         while (ang > b[1] - m2) ang -= 2 * Math.PI;
       }
@@ -213,11 +217,11 @@ function sectorLayout({ center, found, edges, notes, relType, W, H }) {
 
   let maxR = 0;
   for (const p of pos.values()) maxR = Math.max(maxR, Math.hypot(p[0] - cx, p[1] - cy));
-  return { pos, cx, cy, bounds, sectorOf, counts, maxR };
+  return { pos, cx, cy, bounds, sectorOf, primaryKind, counts, maxR };
 }
 
-/* Zoom für den Graphen: Knöpfe, Trackpad-Pinch (Strg+Rad) und Zwei-Finger.
-   Zoomt um den Berührungs- bzw. Mauspunkt und zentriert beim Öffnen die Mitte. */
+/* Zoom for the graph: buttons, trackpad pinch (Ctrl+wheel) and two-finger.
+   Zooms around the touch/mouse point and centers the middle when opening. */
 
 class GraphBuilder {
   constructor(app, getSettings) {
@@ -264,7 +268,7 @@ class GraphBuilder {
       for (const f of [...new Set(allFields)]) {
         e[f] = asList(notes[name].fm[f]).filter((target) => {
           if (!(target in notes)) {
-            // Verweis ohne Notiz: als Platzhalter aufnehmen
+            // Reference without a note: add as placeholder
             notes[target] = { ghost: true, fm: {} };
             ensure(target);
           }
@@ -292,7 +296,7 @@ class GraphBuilder {
       }
     }
 
-    // Beziehung zur Ich-Person
+    // Relation to the self note
     for (const name of Object.keys(notes)) {
       const v = notes[name].fm.relation;
       if (v) link(self, name, "relation", "relation");
@@ -317,9 +321,9 @@ class GraphBuilder {
       if (!a || !b || a === b) return;
       let key, from = a, to = b, type = kind;
       if (kind === "parents" || kind === "children") {
-        // Eltern-Kind immer in einer Richtung: Elternteil -> Kind
+        // Parent-child always in one direction: parent -> child
         const parent = kind === "parents" ? b : a;
-        const child = kind === "children" ? a : b;
+        const child = kind === "children" ? b : a;
         from = parent; to = child; type = "parent";
         key = `parent:${parent}|${child}`;
       } else {
@@ -327,7 +331,7 @@ class GraphBuilder {
         key = `${kind}:${s[0]}|${s[1]}`;
         from = s[0]; to = s[1];
       }
-      const t = enabled[kind] || enabled[type];
+      const t = enabled[settingsTypeKey(type)];
       if (t && t.enabled === false) return;
       if (!edges.has(key)) edges.set(key, { from, to, kind: type });
     };
@@ -336,9 +340,9 @@ class GraphBuilder {
     for (let d = 1; d <= depth; d++) {
       const next = [];
       for (const name of frontier) {
-        // Die Ich-Notiz ist Endstation: ihr Verhältnis-Etikett führt nicht in ihre Familie
+        // The self note is a terminal: its relation label does not lead into its family
         if (name === this.settings.selfNote && center !== this.settings.selfNote) continue;
-        // Nur Familienzweige weiter auflösen — Freunde und Kollegen sind Endstation
+        // Only resolve family branches further — friends and colleagues are terminals
         if (famOnly && !familyReach.get(name)) continue;
         const data = rel[name] || {};
         const kinds = (this.settings.relTypes || DEFAULT_REL_TYPES).map((r) => r.field).concat(["relation"]);
@@ -386,22 +390,28 @@ class GraphBuilder {
       return true;
     };
 
-    /* Fixpunkt: Gegenrichtungen, Geschwister-Eltern, Großeltern */
+    /* Fixed point: mutual (inverse) directions for every relation type,
+       then sibling parents and grandparents as family-only inferences. */
+    const relTypes = (this.settings.relTypes || DEFAULT_REL_TYPES);
     for (let pass = 0; pass < 6; pass++) {
       let changed = false;
       for (const name of Object.keys(raw)) {
+        for (const rt of relTypes) {
+          const inv = rt.inverse || rt.field;
+          for (const t of [...want[name][rt.field]]) {
+            if (addTo(t, inv, name)) changed = true;
+          }
+        }
+        /* grandparents: through parents in both directions */
         for (const p of [...want[name].parents]) {
-          if (addTo(p, "children", name)) changed = true;
           for (const g of (want[p] ? want[p].parents : [])) if (addTo(name, "grandparents", g)) changed = true;
         }
         for (const c of [...want[name].children]) {
-          if (addTo(c, "parents", name)) changed = true;
           for (const g of want[name].parents) if (addTo(c, "grandparents", g)) changed = true;
         }
-        for (const p of [...want[name].partner]) if (addTo(p, "partner", name)) changed = true;
+        /* siblings share parents */
         for (const sib of [...want[name].siblings]) {
           if (!know(sib)) continue;
-          if (addTo(sib, "siblings", name)) changed = true;
           for (const p of want[name].parents) if (addTo(sib, "parents", p)) changed = true;
           for (const p of want[sib].parents) if (addTo(name, "parents", p)) changed = true;
         }
@@ -409,7 +419,7 @@ class GraphBuilder {
       if (!changed) break;
     }
 
-    /* Diff: nur Ergänzungen */
+    /* Diff: only additions */
     const plan = [];
     for (const name of Object.keys(want)) {
       for (const f of REL_FIELDS) {
@@ -419,21 +429,72 @@ class GraphBuilder {
     }
 
     for (const item of this.auxIssues(notes)) plan.push(item);
+    for (const item of this.conflictIssues(notes)) plan.push(item);
     return plan;
   }
-  /* Kreis: neues Feld circle, altes kreis wird mitgelesen */
-  kreisOf(name, notes) {
+
+  /* Pairs linked through two or more relation groups (e.g. partner + colleague) */
+  conflictIssues(notes) {
+    const pairGroups = new Map();
+    const keyOf = (a, b) => [a, b].sort().join("\u0000");
+    for (const name of Object.keys(notes)) {
+      if (notes[name].ghost) continue;
+      const fm = notes[name].fm || {};
+      for (const rt of (this.settings.relTypes || DEFAULT_REL_TYPES)) {
+        for (const t of asList(fm[rt.field])) {
+          if (!t || t === name) continue;
+          const key = keyOf(name, t);
+          if (!pairGroups.has(key)) pairGroups.set(key, { a: [name, t].sort()[0], b: [name, t].sort()[1], groups: new Set() });
+          pairGroups.get(key).groups.add(rt.group);
+        }
+      }
+    }
+    const out = [];
+    for (const rec of pairGroups.values()) {
+      if (rec.groups.size > 1) {
+        out.push({ kind: "conflict", name: rec.a, other: rec.b, groups: [...rec.groups].sort(), action: "warn" });
+      }
+    }
+    return out;
+  }
+
+  /* Additions needed so that `name` and its contacts are mutually linked */
+  syncPlan(name) {
+    const notes = this.contacts();
+    const relTypes = (this.settings.relTypes || DEFAULT_REL_TYPES);
+    const know = (n) => notes[n] && !notes[n].ghost;
+    const raw = {};
+    const load = (n) => {
+      if (raw[n] !== undefined || !know(n)) return;
+      raw[n] = {};
+      for (const rt of relTypes) raw[n][rt.field] = new Set(asList((notes[n].fm || {})[rt.field]));
+    };
+    load(name);
+    const plan = [];
+    for (const rt of relTypes) {
+      const inv = rt.inverse || rt.field;
+      for (const t of asList((notes[name].fm || {})[rt.field])) {
+        load(t);
+        if (!know(t) || raw[t][inv].has(name)) continue;
+        raw[t][inv].add(name);
+        plan.push({ kind: "relation", name: t, field: inv, add: [name] });
+      }
+    }
+    return plan;
+  }
+  /* Circle/group for a contact. */
+  circleOf(name, notes) {
     const fm = (notes[name] && notes[name].fm) || {};
-    const field = this.settings.kreisField || "circle";
+    const field = this.settings.circleField || "circle";
     const raw = fm[field];
     if (raw !== undefined && raw !== null && raw !== "") {
       const list = asList(raw).map(normalizeGroup).filter(Boolean);
       if (list.length) return list;
     }
-    if (this.settings.kreisFallback === false) return [];
+    if (this.settings.circleFallback === false) return [];
     const auto = this.autoMeta ? this.autoMeta(name) : null;
     if (auto && auto.group) return [auto.group];
-    if (["partner", "eltern", "kinder", "geschwister"].some((f) => asList(fm[f]).length)) return ["family"];
+    if (["partner", "parents", "children", "siblings"].some((f) => asList(fm[f]).length)) return ["family"];
     return ["none"];
   }
   autoMeta(name) {
@@ -465,7 +526,7 @@ class GraphBuilder {
 
     const out = [];
 
-    /* Mehrdeutige Namen: gleicher Vor- und Nachname in mehreren Notizen */
+    /* Ambiguous names: same first and last name in multiple notes */
     const byPair = new Map();
     for (const n of Object.keys(notes)) {
       if (notes[n].ghost) continue;
@@ -486,7 +547,7 @@ class GraphBuilder {
       if (notes[name].ghost) continue;
       const fm = notes[name].fm || {};
 
-      /* Profilbild */
+      /* Profile picture */
       const declared = [fm.image, fm.image_embedded].find(Boolean);
       if (!declared) {
         const hit = [".png", ".jpg", ".jpeg", ".webp"]
@@ -501,13 +562,13 @@ class GraphBuilder {
         }
       }
 
-      /* Kreis */
-      const derived = this.kreisOf(name, notes).filter((k) => k !== "none");
+      /* Circle */
+      const derived = this.circleOf(name, notes).filter((k) => k !== "none");
       if (!fm.circle && derived.length) {
-        out.push({ kind: "kreis", name, field: "circle", value: derived[0], action: "set" });
+        out.push({ kind: "circle", name, field: "circle", value: derived[0], action: "set" });
       }
 
-      /* Verhältnis zur Ich-Person aus den Beziehungen ableiten */
+      /* Derive relation to the self note from relations */
       if (!fm.relation) {
         const meta = this.autoMeta(name);
         if (meta && meta.label) {
@@ -515,15 +576,15 @@ class GraphBuilder {
         }
       }
 
-      /* Namen */
+      /* Names */
       const parts = name.trim().split(/\s+/);
-      const nachname = parts.length > 1 ? parts[parts.length - 1] : "";
-      const vorname = parts.length > 1 ? parts.slice(0, -1).join(" ") : parts[0];
-      if (!fm.first_name && vorname) out.push({ kind: "name", name, field: "first_name", value: vorname, action: "set" });
-      if (!fm.last_name && nachname) out.push({ kind: "name", name, field: "last_name", value: nachname, action: "set" });
+      const lastName = parts.length > 1 ? parts[parts.length - 1] : "";
+      const firstName = parts.length > 1 ? parts.slice(0, -1).join(" ") : parts[0];
+      if (!fm.first_name && firstName) out.push({ kind: "name", name, field: "first_name", value: firstName, action: "set" });
+      if (!fm.last_name && lastName) out.push({ kind: "name", name, field: "last_name", value: lastName, action: "set" });
       const aliases = asList(fm.aliases);
-      if (!aliases.length && vorname && vorname !== name) {
-        out.push({ kind: "name", name, field: "aliases", value: vorname, action: "set" });
+      if (!aliases.length && firstName && firstName !== name) {
+        out.push({ kind: "name", name, field: "aliases", value: firstName, action: "set" });
       }
     }
     return out;

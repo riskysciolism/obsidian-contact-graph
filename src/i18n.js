@@ -1,11 +1,11 @@
 /*
- * Übersetzungen. Schlüssel sind englisch, Anzeige folgt der Obsidian-Sprache.
- * Rückfall: Englisch → Deutsch → Schlüssel.
+ * Translations. Keys are English, display follows Obsidian's language.
+ * Fallback: English → key.
  */
 const de = require("./locales/de");
 const en = require("./locales/en");
 
-/* Schlüssel mit Punkten werden in verschachtelte Objekte aufgelöst */
+/* Dotted keys are resolved into nested objects */
 function normalize(node, prefix) {
   if (node === null || typeof node !== "object") return node;
   const out = {};
@@ -45,7 +45,7 @@ function detectLocale() {
   return locale;
 }
 
-/* Jede Sprache darf gesetzt werden; fehlt der Katalog, greift Englisch */
+/* Any language may be set; if the catalogue is missing, English is used */
 function setLocale(code) {
   const want = String(code || "").toLowerCase().slice(0, 2);
   locale = LOCALES[want] ? want : "en";
@@ -68,7 +68,7 @@ function lookup(dict, key) {
   return typeof cur === "string" ? cur : undefined;
 }
 
-/* Reihenfolge: gewünschte Sprache → Englisch (Rückfall) → Schlüssel */
+/* Order: requested language → English (fallback) → key */
 function t(key, vars) {
   const order = [locale, "en"].filter((code, i, arr) => LOCALES[code] && arr.indexOf(code) === i);
   let value;

@@ -46,8 +46,8 @@ test("Vorhandenes Verhältnis wird nicht überschrieben", async () => {
 
 test("Anzeige übersetzt den Schlüssel", () => {
   const { plugin } = loadPlugin();
-  assert.equal(plugin.verhaeltnisLabel("neighbor", "w"), "Nachbarin");
-  assert.equal(plugin.verhaeltnisLabel("Nachbar", "m"), "Nachbar", "Altwerte bleiben lesbar");
+  assert.equal(plugin.relationLabel("neighbor", "w"), "Nachbarin");
+  assert.equal(plugin.relationLabel("Nachbar", "m"), "Nachbar", "Altwerte bleiben lesbar");
   assert.equal(plugin.relKeyLabel("cousin", "w"), "Cousine", "abgeleitete Rollen kommen aus dem Rollenkatalog");
 });
 

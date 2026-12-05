@@ -1,20 +1,20 @@
 function ghostFrontmatter(name, source, field, sourceFm, today) {
-  const back = field === "kinder" ? "eltern" : field === "eltern" ? "kinder" : (field || null);
+  const back = field === "children" ? "parents" : field === "parents" ? "children" : (field || null);
   const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
-  const vorname = parts[0] || "";
-  const nachname = parts.length > 1 ? parts[parts.length - 1] : "";
-  const weitere = parts.length > 2 ? parts.slice(1, -1).join(" ") : "";
+  const firstName = parts[0] || "";
+  const lastName = parts.length > 1 ? parts[parts.length - 1] : "";
+  const middleNames = parts.length > 2 ? parts.slice(1, -1).join(" ") : "";
   const lines = ["---", `created: ${today}`, `updated: ${today}`];
-  if (vorname) lines.push(`first_name: ${vorname}`);
-  if (nachname) lines.push(`last_name: ${nachname}`);
-  if (weitere) lines.push(`aliases: ${weitere}`);
+  if (firstName) lines.push(`first_name: ${firstName}`);
+  if (lastName) lines.push(`last_name: ${lastName}`);
+  if (middleNames) lines.push(`aliases: ${middleNames}`);
   if (source && back) lines.push(`${back}: "[[${source}]]"`);
   lines.push("gender:", "relation:", "met:", "image:", "---", "", `# ${name}`, "");
   return lines.join("\n");
 }
 
 
-/* Abschnitte: erkennt ##-Überschriften, ignoriert sie aber in Codeblöcken */
+/* Sections: detects ## headings, but ignores them inside code blocks */
 
 function scanSections(content) {
   const lines = String(content || "").split("\n");
@@ -50,7 +50,7 @@ function scanSections(content) {
   }));
 }
 
-/* Verlauf: Einträge als Blöcke mit Kopfzeile "### Datum · Typ · Titel" */
+/* Journal: entries as blocks with header "### Date · Type · Title" */
 
 function parseJournal(text) {
   const src = String(text || "");
@@ -92,10 +92,10 @@ function formatJournal(e) {
   return lines.join("\n");
 }
 
-/* Hover: Pfad zum Zentrum hervorheben (Ansicht und Codeblock) */
+/* Hover: highlight the path to the center (view and code block) */
 
 
-/* Geschenkideen: eine Idee pro Block, Kopfzeile ist der Titel */
+/* Gift ideas: one idea per block, the heading is the title */
 const GIFT_KEYS = {
   beschreibung: "description", description: "description",
   link: "link", preis: "price", price: "price",
@@ -134,7 +134,7 @@ function formatGift(gift) {
 
 module.exports = { readFrontmatter, ghostFrontmatter, scanSections, parseJournal, formatJournal, parseGifts, formatGift };
 
-/* Frontmatter einer Notiz lesen, ohne auf den Metadaten-Cache zu warten */
+/* Read a note's frontmatter without waiting for the metadata cache */
 function readFrontmatter(text) {
   const out = {};
   const m = String(text || "").match(/^---\n([\s\S]*?)\n---/);
